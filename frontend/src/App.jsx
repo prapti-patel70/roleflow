@@ -11,12 +11,17 @@ import InterviewPractice from './pages/InterviewPractice'
 import RejectionAutopsy from './pages/RejectionAutopsy'
 import DreamJob from './pages/DreamJob'
 import Login from './pages/Login'
+import Profile from './pages/Profile'
+import { Toaster } from 'react-hot-toast'
 
 function AppContent() {
   const { isDark } = useTheme()
 
-  return (
-    <div
+  
+return (
+    <>
+      <Toaster position="top-right" toastOptions={{ style: { background: isDark ? '#1E293B' : '#FFFFFF', color: isDark ? '#F1F5F9' : '#0F172A', border: `1px solid ${isDark ? '#334155' : '#BAE6FD'}`, borderRadius: '12px' } }} />
+      <div
       className="min-h-screen transition-colors duration-300"
       style={{
         backgroundColor: isDark ? '#0C1929' : '#F0F9FF',
@@ -27,6 +32,7 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/upload" element={<Upload />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/jobs" element={<JobMatches />} />
@@ -34,8 +40,10 @@ function AppContent() {
         <Route path="/rejection" element={<RejectionAutopsy />} />
         <Route path="/dreamjob" element={<DreamJob />} />
       </Routes>
-      <Footer />
-    </div>
+      
+<Footer />
+      </div>
+    </>
   )
 }
 

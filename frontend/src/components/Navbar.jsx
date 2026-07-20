@@ -46,9 +46,13 @@ export default function Navbar() {
 
           {user ? (
             <div className="flex items-center gap-3">
-              <span className="text-sm" style={{ color: isDark ? '#A8A4C0' : '#6B6F8C' }}>
-                {user.email}
-              </span>
+              <button
+                onClick={() => navigate('/profile')}
+                className="text-sm font-semibold hover:opacity-70 transition"
+                style={{ color: isDark ? '#94A3B8' : '#64748B' }}
+              >
+                👤 {user.email?.split('@')[0]}
+              </button>
               <button
                 onClick={handleLogout}
                 className="px-4 py-2 rounded-full text-sm font-semibold transition hover:opacity-90"

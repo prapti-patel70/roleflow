@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTheme } from '../context/ThemeContext'
 
 export default function DreamJob() {
@@ -19,6 +20,7 @@ export default function DreamJob() {
   const handleGenerate = async () => {
     if (!dreamJob.trim()) return setError('Please describe your dream job.')
     if (!resumeText) return setError('Please upload your resume first.')
+    const loadingToast = toast.loading('Building your roadmap...')
     setLoading(true)
     setError('')
     setResult(null)
@@ -30,9 +32,12 @@ export default function DreamJob() {
       })
       const data = await res.json()
       setResult(data)
+       toast.success('Roadmap ready!', { id: loadingToast })
     } catch {
       setError('Something went wrong. Make sure the backend is running.')
+      toast.error('Something went wrong. Please try again.', { id: loadingToast })
     }
+    
     setLoading(false)
   }
 

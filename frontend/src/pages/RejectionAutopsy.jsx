@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { useTheme } from '../context/ThemeContext'
 
 export default function RejectionAutopsy() {
@@ -19,6 +20,7 @@ const textMain = isDark ? '#F1F5F9' : '#0F172A'
       setError('Please fill in both fields.')
       return
     }
+    const loadingToast = toast.loading('Analyzing your rejection...')
     setLoading(true)
     setError('')
     setResult(null)
@@ -30,8 +32,10 @@ const textMain = isDark ? '#F1F5F9' : '#0F172A'
       })
       const data = await res.json()
       setResult(data)
+      toast.success('Analysis complete!', { id: loadingToast })
     } catch {
       setError('Something went wrong. Make sure the backend is running.')
+      toast.error('Something went wrong. Please try again.', { id: loadingToast })
     }
     setLoading(false)
   }

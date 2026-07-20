@@ -10,12 +10,12 @@ export default function Home() {
   const cardBorder = isDark ? '#334155' : '#BAE6FD'
 
   const features = [
-   { icon: '◆', title: 'Career DNA Profile', desc: 'Discover your career personality and get matched to jobs that fit your style.', accent: '#0EA5E9' },
-    { icon: '◈', title: 'Job Market Pulse', desc: 'See which skills are in demand right now and what to learn next.', accent: '#06B6D4' },
-    { icon: '◉', title: 'Hiring Manager Mind Reader', desc: 'Know exactly what the hiring manager wants before you apply.', accent: '#0EA5E9' },
-    { icon: '◎', title: 'Voice Interview Simulator', desc: 'Practice interviews out loud and get AI feedback on your answers.', accent: '#06B6D4' },
-    { icon: '◇', title: 'Rejection Autopsy', desc: 'Find out exactly why you got rejected and how to fix it.', accent: '#0EA5E9' },
-    { icon: '◐', title: 'Dream Job Roadmap', desc: 'Get a 6-month plan to become qualified for your dream job.', accent: '#06B6D4' },
+   { icon: '◎', title: 'Voice Interview Simulator', desc: 'Practice interviews out loud and get AI feedback on your answers.', accent: '#0EA5E9', link: '/interview', status: 'live' },
+    { icon: '◇', title: 'Rejection Autopsy', desc: 'Find out exactly why you got rejected and how to fix it.', accent: '#06B6D4', link: '/rejection', status: 'live' },
+    { icon: '◐', title: 'Dream Job Roadmap', desc: 'Get a 6-month plan to become qualified for your dream job.', accent: '#0EA5E9', link: '/dreamjob', status: 'live' },
+    { icon: '◆', title: 'Smart Job Matcher', desc: 'AI matches your resume to real open positions worldwide.', accent: '#06B6D4', link: '/jobs', status: 'live' },
+    { icon: '◈', title: 'Job Market Pulse', desc: 'See which skills are in demand right now and what to learn next.', accent: '#0EA5E9', link: '#', status: 'soon' },
+    { icon: '◉', title: 'Career DNA Profile', desc: 'Discover your career personality and get matched to jobs that fit your style.', accent: '#06B6D4', link: '#', status: 'soon' },
   ]
 
   return (
@@ -45,13 +45,19 @@ export default function Home() {
           <div
             key={i}
             className={`rounded-xl p-6 border animate-fade-in-up hover-lift delay-${(i + 1) * 100}`}
+
             style={{
               backgroundColor: cardBg,
               borderColor: cardBorder,
               borderTop: `3px solid ${f.accent}`,
             }}
           >
-           <div className="text-3xl mb-3" style={{ color: f.accent }}>{f.icon}</div>
+           {f.status === 'soon' && (
+              <span className="absolute top-3 right-3 text-xs font-bold px-2 py-1 rounded-full" style={{ backgroundColor: '#F59E0B', color: '#FFFFFF' }}>
+                Coming Soon
+              </span>
+            )}
+            <div className="text-3xl mb-3" style={{ color: f.accent }}>{f.icon}</div>
             <h3 className="font-bold text-lg mb-2" style={{ color: textMain }}>{f.title}</h3>
             <p className="text-sm" style={{ color: textSub }}>{f.desc}</p>
           </div>
