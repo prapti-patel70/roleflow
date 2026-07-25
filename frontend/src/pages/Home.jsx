@@ -96,7 +96,7 @@ export default function Home() {
               <Link
                 key={s.to}
                 to={s.to}
-                className="rise group rounded-2xl border transition-colors"
+                className="rise card-link group rounded-2xl border"
                 style={{ borderColor: 'var(--ember)', background: 'var(--surface)', boxShadow: '0 0 0 4px var(--seen-glow)', padding: 'clamp(1.5rem, 4vw, 2rem)', animationDelay: `${i * 0.06 + 0.1}s`, marginBlock: '0.5rem' }}
               >
                 <div className="flex items-center gap-3 flex-wrap">
@@ -107,15 +107,15 @@ export default function Home() {
                 <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.5rem', maxWidth: '54ch' }}>{s.desc}</p>
                 <span className="inline-flex items-center gap-2" style={{ color: 'var(--ember-ink)', fontWeight: 600, marginTop: '1.25rem' }}>
                   Analyze a rejection
-                  <span className="transition-transform group-hover:translate-x-1"><Arrow /></span>
+                  <span className="arrow-nudge"><Arrow /></span>
                 </span>
               </Link>
             ) : (
               <Link
                 key={s.to}
                 to={s.to}
-                className="rise group flex items-start gap-4 rounded-xl p-4 sm:p-5 transition-colors [background:transparent] hover:[background:var(--surface-2)]"
-                style={{ animationDelay: `${i * 0.06 + 0.1}s` }}
+                className="rise card-link group flex items-start gap-4 rounded-xl p-4 sm:p-5"
+                style={{ animationDelay: `${i * 0.06 + 0.1}s`, border: '1px solid var(--line)' }}
               >
                 <span className="t-mono nums" style={{ color: 'var(--muted)', paddingTop: '0.15rem' }}>{s.n}</span>
                 <div className="min-w-0 flex-1">
@@ -123,7 +123,7 @@ export default function Home() {
                   <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.25rem' }}>{s.desc}</p>
                   <span className="tag tag--muted" style={{ marginTop: '0.75rem' }}>{s.cue}</span>
                 </div>
-                <span className="shrink-0 self-center transition-transform group-hover:translate-x-1" style={{ color: 'var(--muted)' }}><Arrow /></span>
+                <span className="shrink-0 self-center arrow-nudge" style={{ color: 'var(--muted)' }}><Arrow /></span>
               </Link>
             )
           )}

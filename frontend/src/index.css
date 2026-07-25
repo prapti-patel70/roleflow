@@ -31,6 +31,7 @@
   --clay:      #D9707C;   /* rejection & critical attention only */
   --focus:     #7DAEE0;   /* focus ring — visible on every surface */
   --seen-glow: rgba(233, 104, 63, 0.28);
+  --shadow:    rgba(0, 0, 0, 0.45);
 }
 
 .light {
@@ -48,6 +49,7 @@
   --clay:      #A83545;
   --focus:     #2C5F8A;
   --seen-glow: rgba(214, 84, 56, 0.22);
+  --shadow:    rgba(35, 33, 28, 0.12);
 }
 
 /* ------------------------------- Base -------------------------------------- */
@@ -151,6 +153,31 @@ body,
   color: var(--ink);
 }
 
+/* Add .card-link to a clickable card: it lifts, warms its border toward the
+   accent, and (via .arrow-nudge below) slides any arrow it contains. */
+.card-link {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.card-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px var(--shadow);
+  border-color: color-mix(in srgb, var(--ember) 40%, var(--line));
+}
+.card-link:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 10px var(--shadow);
+  transition-duration: 0.05s;
+}
+
+/* An arrow that nudges right when its Tailwind .group parent is hovered. */
+.arrow-nudge {
+  transition: transform 0.2s ease;
+}
+.group:hover .arrow-nudge {
+  transform: translateX(4px);
+}
+
 /* Buttons — all ≥48px tall for touch. */
 .btn {
   display: inline-flex;
@@ -167,11 +194,21 @@ body,
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+/* Every button lifts a little on hover and presses back down on click. */
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px var(--shadow);
+}
+.btn:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px var(--shadow);
+  transition-duration: 0.05s;
 }
 
 .btn-primary {
@@ -180,9 +217,6 @@ body,
 }
 .btn-primary:not(:disabled):hover {
   filter: brightness(1.06);
-}
-.btn-primary:not(:disabled):active {
-  transform: translateY(1px);
 }
 
 .btn-ghost {
@@ -227,6 +261,9 @@ body,
 }
 .field::placeholder {
   color: var(--muted);
+}
+.field:hover:not(:focus) {
+  border-color: var(--muted);
 }
 .field:focus {
   outline: none;
@@ -330,6 +367,14 @@ body,
   .animate-slide-in-left,
   [class*="delay-"] {
     opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Interaction feedback keeps colour/shadow but drops positional motion. */
+  .btn:hover,
+  .btn:active,
+  .card-link:hover,
+  .card-link:active,
+  .group:hover .arrow-nudge {
     transform: none !important;
   }
 }

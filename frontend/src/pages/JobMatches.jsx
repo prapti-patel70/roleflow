@@ -262,7 +262,7 @@ export default function JobMatches() {
       {filteredJobs.length > 0 && (
         <div className="flex flex-col gap-4" style={{ marginTop: '1rem' }}>
           {filteredJobs.map((job, i) => (
-            <article key={i} className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)' }}>
+            <article key={i} className="card hover:[border-color:var(--muted)]" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)' }}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <h3 className="t-h3">{job.title}</h3>

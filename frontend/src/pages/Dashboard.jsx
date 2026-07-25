@@ -93,7 +93,7 @@ export default function Dashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" style={{ marginTop: '2rem' }}>
         {stats.map((s, i) => (
-          <div key={i} className="card" style={{ padding: '1.1rem', borderLeft: `3px solid ${statAccents[i % statAccents.length]}` }}>
+          <div key={i} className={`card rise d${i + 1}`} style={{ padding: '1.1rem', borderLeft: `3px solid ${statAccents[i % statAccents.length]}` }}>
             <div className="nums" style={{ color: 'var(--ink)', fontWeight: 700, fontSize: '1.5rem', lineHeight: 1 }}>{s.value}</div>
             <div className="t-mono" style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>{s.label}</div>
           </div>
@@ -104,12 +104,12 @@ export default function Dashboard() {
       <h2 className="t-h2" style={{ marginTop: '2.5rem' }}>Quick actions</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" style={{ marginTop: '1rem' }}>
         {actionCards.map((c, i) => (
-          <Link key={i} to={c.path} className="card group flex items-center justify-between gap-3 transition-colors hover:[background:var(--surface-2)]" style={{ padding: 'clamp(1.1rem, 3vw, 1.4rem)' }}>
+          <Link key={i} to={c.path} className="card card-link group flex items-center justify-between gap-3" style={{ padding: 'clamp(1.1rem, 3vw, 1.4rem)' }}>
             <div className="min-w-0">
               <h3 className="t-h3">{c.title}</h3>
               <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.2rem', fontSize: '0.9rem' }}>{c.desc}</p>
             </div>
-            <span className="shrink-0 transition-transform group-hover:translate-x-1" style={{ color: 'var(--muted)' }}><Arrow /></span>
+            <span className="shrink-0 arrow-nudge" style={{ color: 'var(--muted)' }}><Arrow /></span>
           </Link>
         ))}
       </div>
