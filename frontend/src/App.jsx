@@ -20,12 +20,12 @@ function AppContent() {
   
 return (
     <>
-      <Toaster position="top-right" toastOptions={{ style: { background: isDark ? '#1E293B' : '#FFFFFF', color: isDark ? '#F1F5F9' : '#0F172A', border: `1px solid ${isDark ? '#334155' : '#BAE6FD'}`, borderRadius: '12px' } }} />
+      <Toaster position="top-right" toastOptions={{ style: { background: isDark ? '#232019' : '#FCF9F3', color: isDark ? '#EFE9DE' : '#23211C', border: `1px solid ${isDark ? '#35302A' : '#E4DDD0'}`, borderRadius: '12px' } }} />
       <div
       className="min-h-screen transition-colors duration-300"
       style={{
-        backgroundColor: isDark ? '#0C1929' : '#F0F9FF',
-        color: isDark ? '#F1F5F9' : '#0F172A',
+        backgroundColor: 'var(--paper)',
+        color: 'var(--ink)',
       }}
     >
       <Navbar />

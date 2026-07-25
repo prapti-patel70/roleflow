@@ -1,10 +1,25 @@
 import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
-import { useTheme } from '../context/ThemeContext'
 import { useNavigate } from 'react-router-dom'
 
+const svg = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
+const Check = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...svg} strokeWidth={2.6}>
+    <path d="M20 6L9 17l-5-5" />
+  </svg>
+)
+const Arrow = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)
+const Heart = ({ filled }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20.8 6.6a5 5 0 0 0-7.1 0L12 8.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z" />
+  </svg>
+)
+
 export default function JobMatches() {
-  const { isDark } = useTheme()
   const navigate = useNavigate()
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(false)
@@ -17,24 +32,17 @@ export default function JobMatches() {
   // Filter states
   const [searchQuery, setSearchQuery] = useState('')
   const [locationFilter, setLocationFilter] = useState('all')
-  const [countryFilter, setCountryFilter] = useState('all')
   const [minScore, setMinScore] = useState(0)
   const [sortBy, setSortBy] = useState('score')
 
   const resumeText = localStorage.getItem('resumeText') || ''
 
-  const textMain = isDark ? '#F1F5F9' : '#0F172A'
-  const textSub = isDark ? '#94A3B8' : '#64748B'
-  const cardBg = isDark ? '#1E293B' : '#FFFFFF'
-  const cardBorder = isDark ? '#334155' : '#BAE6FD'
-  const innerBg = isDark ? '#0C1929' : '#F0F9FF'
-
   const fetchJobs = async () => {
     if (!resumeText) {
-      setError('Please upload your resume first.')
+      setError('Upload your resume first — then Roleflow can match you.')
       return
     }
-    const loadingToast = toast.loading('Finding your best job matches...')
+    const loadingToast = toast.loading('Finding matches…')
     setLoading(true)
     setError('')
     try {
@@ -46,15 +54,15 @@ export default function JobMatches() {
       const data = await res.json()
       setJobs(data.jobs || [])
       setSearched(true)
-      toast.success(`Found ${data.jobs?.length || 0} matches!`, { id: loadingToast })
-    } catch (err) {
-      setError('Something went wrong. Make sure the backend is running.')
-      toast.error('Something went wrong. Please try again.', { id: loadingToast })
+      toast.success(`Found ${data.jobs?.length || 0} matches`, { id: loadingToast })
+    } catch {
+      setError('Couldn’t reach the server. Make sure the backend is running, then try again.')
+      toast.error('Couldn’t reach the server — is the backend running?', { id: loadingToast })
     }
     setLoading(false)
   }
 
-  const toggleSaveJob = (job, index) => {
+  const toggleSaveJob = (job) => {
     const jobId = `${job.title}-${job.company}`
     const isAlreadySaved = savedJobs.some(j => j.id === jobId)
 
@@ -62,12 +70,12 @@ export default function JobMatches() {
       const updated = savedJobs.filter(j => j.id !== jobId)
       setSavedJobs(updated)
       localStorage.setItem('savedJobs', JSON.stringify(updated))
-      toast('Removed from saved jobs', { icon: '💔' })
+      toast('Removed from saved')
     } else {
       const updated = [...savedJobs, { ...job, id: jobId, savedAt: new Date().toISOString() }]
       setSavedJobs(updated)
       localStorage.setItem('savedJobs', JSON.stringify(updated))
-      toast.success('Saved to your list! 💖')
+      toast.success('Saved to your list')
     }
   }
 
@@ -94,7 +102,6 @@ export default function JobMatches() {
   const filteredJobs = useMemo(() => {
     let result = [...jobs]
 
-    // Search filter
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
       result = result.filter(job =>
@@ -104,8 +111,6 @@ export default function JobMatches() {
       )
     }
 
-    // Location filter
-   // Location filter
     if (locationFilter !== 'all') {
       if (locationFilter === 'Remote') {
         result = result.filter(job => job.location?.toLowerCase().includes('remote'))
@@ -118,10 +123,8 @@ export default function JobMatches() {
       }
     }
 
-    // Score filter
     result = result.filter(job => (job.score || 0) >= minScore)
 
-    // Sort
     if (sortBy === 'score') {
       result.sort((a, b) => (b.score || 0) - (a.score || 0))
     } else if (sortBy === 'title') {
@@ -134,9 +137,9 @@ export default function JobMatches() {
   }, [jobs, searchQuery, locationFilter, minScore, sortBy])
 
   const scoreColor = (score) => {
-    if (score >= 8) return '#10B981'
-    if (score >= 6) return '#F59E0B'
-    return '#EF4444'
+    if (score >= 8) return 'var(--sage)'
+    if (score >= 6) return 'var(--ember-ink)'
+    return 'var(--clay)'
   }
 
   const clearFilters = () => {
@@ -144,282 +147,191 @@ export default function JobMatches() {
     setLocationFilter('all')
     setMinScore(0)
     setSortBy('score')
-    toast('Filters cleared', { icon: '✨' })
+    toast('Filters cleared')
   }
 
-  return (
-    <div className="max-w-5xl mx-auto px-6 py-12 animate-fade-in-up">
-      <div className="flex items-center justify-between mb-2">
-        <h1 className="text-4xl font-bold" style={{ color: textMain }}>💼 Job Matches</h1>
-        {savedJobs.length > 0 && (
-          <span
-            className="text-sm font-semibold px-4 py-2 rounded-full"
-            style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-          >
-            💖 {savedJobs.length} saved
-          </span>
-        )}
-      </div>
-      <p className="mb-8" style={{ color: textSub }}>
-        AI will analyze your resume and find the best matching jobs for you.
-      </p>
+  const labelStyle = { color: 'var(--muted)', display: 'block', marginBottom: '0.35rem' }
 
-      {!resumeText && (
-        <div
-          className="rounded-xl border p-6 mb-6 text-center"
-          style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-        >
-          <p className="font-semibold mb-3" style={{ color: '#F59E0B' }}>
-            ⚠️ No resume uploaded yet
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <p className="t-mono" style={{ color: 'var(--muted)' }}>Matched, not guessed</p>
+          <h1 className="t-hero" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>Job matches</h1>
+          <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1rem', maxWidth: '52ch' }}>
+            Roleflow scores real open roles against your resume — and shows the reason behind every score.
           </p>
-          <button
-            onClick={() => navigate('/upload')}
-            className="font-bold py-3 px-8 rounded-xl transition hover:opacity-90"
-            style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-          >
-            Upload Resume First
+        </div>
+        {savedJobs.length > 0 && (
+          <span className="tag tag--muted nums shrink-0" style={{ marginTop: '0.35rem' }}>{savedJobs.length} saved</span>
+        )}
+      </header>
+
+      {/* No resume yet — an invitation to act */}
+      {!resumeText && (
+        <div className="card" style={{ padding: 'clamp(1.5rem, 5vw, 2rem)', marginTop: '2rem' }}>
+          <h2 className="t-h3">Upload your resume first</h2>
+          <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
+            Matches are scored against your resume, so there's nothing to match until one is uploaded.
+          </p>
+          <button onClick={() => navigate('/upload')} className="btn btn-primary w-full sm:w-auto" style={{ marginTop: '1.25rem' }}>
+            Upload resume
           </button>
         </div>
       )}
 
+      {/* First run — trigger the match */}
       {resumeText && !searched && (
-        <button
-          onClick={fetchJobs}
-          disabled={loading}
-          className="w-full font-bold py-4 rounded-xl text-lg transition hover:opacity-90 disabled:opacity-50 mb-8"
-          style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-        >
-          {loading ? '🔍 Finding your best job matches...' : '🔍 Find My Job Matches'}
+        <button onClick={fetchJobs} disabled={loading} className="btn btn-primary w-full sm:w-auto" style={{ marginTop: '2rem' }}>
+          {loading ? 'Finding matches…' : 'Find matches'}
         </button>
       )}
 
-      {error && <p className="mb-4" style={{ color: '#EF4444' }}>{error}</p>}
+      {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '1rem' }}>{error}</p>}
 
       {loading && (
-        <div className="text-center py-12">
-          <div className="text-5xl mb-4 animate-pulse">🔎</div>
-          <p style={{ color: textSub }}>Scanning jobs and matching to your profile...</p>
+        <div style={{ marginTop: '2rem' }}>
+          <p className="t-mono" style={{ color: 'var(--muted)' }}>Scanning roles and matching to your resume…</p>
         </div>
       )}
 
-      {/* Filters Bar */}
+      {/* The Seen moment + result count */}
       {jobs.length > 0 && (
-        <div
-          className="rounded-xl border p-5 mb-6"
-          style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold" style={{ color: textMain }}>🎯 Filters</h3>
-            <button
-              onClick={clearFilters}
-              className="text-xs font-semibold hover:opacity-70"
-              style={{ color: '#0EA5E9' }}
-            >
-              Clear all
-            </button>
+        <div className="flex items-center gap-3 flex-wrap" style={{ marginTop: '2rem' }}>
+          <span className="tag tag--seen"><Check /> Seen</span>
+          <span className="t-body" style={{ color: 'var(--muted)' }}>Read your resume — {jobs.length} roles scored.</span>
+        </div>
+      )}
+
+      {/* Filters */}
+      {jobs.length > 0 && (
+        <div className="card" style={{ padding: '1.25rem', marginTop: '1.25rem' }}>
+          <div className="flex items-center justify-between" style={{ marginBottom: '1rem' }}>
+            <h3 className="t-mono" style={{ color: 'var(--muted)' }}>Filters</h3>
+            <button onClick={clearFilters} className="link" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem' }}>Clear all</button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs font-semibold mb-1 block" style={{ color: textSub }}>
-                🔍 Search
-              </label>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by title, company..."
-                className="w-full px-3 py-2 rounded-lg text-sm focus:outline-none"
-                style={{
-                  backgroundColor: innerBg,
-                  color: textMain,
-                  border: `1px solid ${cardBorder}`,
-                }}
-              />
+              <label htmlFor="jm-search" className="t-mono" style={labelStyle}>Search</label>
+              <input id="jm-search" type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Title, company…" className="field" />
             </div>
 
             <div>
-              <label className="text-xs font-semibold mb-1 block" style={{ color: textSub }}>
-                📍 Location
-              </label>
-              <select
-                value={locationFilter}
-                onChange={(e) => setLocationFilter(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm focus:outline-none"
-                style={{
-                  backgroundColor: innerBg,
-                  color: textMain,
-                  border: `1px solid ${cardBorder}`,
-                }}
-              >
+              <label htmlFor="jm-loc" className="t-mono" style={labelStyle}>Location</label>
+              <select id="jm-loc" value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} className="field">
                 {availableLocations.map(loc => (
-                  <option key={loc} value={loc}>{loc === 'all' ? 'All Locations' : loc}</option>
+                  <option key={loc} value={loc}>{loc === 'all' ? 'All locations' : loc}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="text-xs font-semibold mb-1 block" style={{ color: textSub }}>
-                ⭐ Minimum Match Score: {minScore}/10
-              </label>
-              <input
-                type="range"
-                min="0"
-                max="10"
-                value={minScore}
-                onChange={(e) => setMinScore(Number(e.target.value))}
-                className="w-full"
-              />
+              <label htmlFor="jm-score" className="t-mono" style={labelStyle}>Minimum match: <span className="nums">{minScore}</span>/10</label>
+              <input id="jm-score" type="range" min="0" max="10" value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} className="w-full" style={{ accentColor: 'var(--ember)', minHeight: 40 }} />
             </div>
 
             <div>
-              <label className="text-xs font-semibold mb-1 block" style={{ color: textSub }}>
-                📊 Sort By
-              </label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm focus:outline-none"
-                style={{
-                  backgroundColor: innerBg,
-                  color: textMain,
-                  border: `1px solid ${cardBorder}`,
-                }}
-              >
-                <option value="score">Best Match</option>
-                <option value="title">Job Title (A-Z)</option>
-                <option value="company">Company (A-Z)</option>
+              <label htmlFor="jm-sort" className="t-mono" style={labelStyle}>Sort by</label>
+              <select id="jm-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="field">
+                <option value="score">Best match</option>
+                <option value="title">Job title (A–Z)</option>
+                <option value="company">Company (A–Z)</option>
               </select>
             </div>
           </div>
         </div>
       )}
 
-      {/* Results Header */}
+      {/* Results header */}
       {jobs.length > 0 && (
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold" style={{ color: textMain }}>
-            Showing {filteredJobs.length} of {jobs.length} jobs
-          </h2>
+        <div className="flex items-center justify-between gap-3" style={{ marginTop: '1.5rem' }}>
+          <h2 className="t-h3">Showing <span className="nums">{filteredJobs.length}</span> of <span className="nums">{jobs.length}</span></h2>
           <button
-            onClick={() => { setJobs([]); setSearched(false); toast('Ready for new search') }}
-            className="text-sm font-semibold hover:opacity-70"
-            style={{ color: '#0EA5E9' }}
+            onClick={() => { setJobs([]); setSearched(false); toast('Ready for a new search') }}
+            className="link"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem' }}
           >
-            🔄 Search Again
+            Search again
           </button>
         </div>
       )}
 
-      {/* Job Cards */}
+      {/* Job cards */}
       {filteredJobs.length > 0 && (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4" style={{ marginTop: '1rem' }}>
           {filteredJobs.map((job, i) => (
-            <div
-              key={i}
-              className="rounded-xl border p-6 hover-lift"
-              style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-            >
-              <div className="flex items-start justify-between mb-3 gap-3">
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold" style={{ color: textMain }}>{job.title}</h3>
-                  <p className="text-sm" style={{ color: textSub }}>
-                    🏢 {job.company} · 📍 {job.location}
+            <article key={i} className="card hover:[border-color:var(--muted)]" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)' }}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <h3 className="t-h3">{job.title}</h3>
+                  <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.25rem', fontSize: '0.9rem' }}>
+                    {job.company}{job.location ? ` · ${job.location}` : ''}
                   </p>
                 </div>
-                <div className="flex flex-col gap-2 items-end">
-                  <div
-                    className="rounded-xl border px-4 py-2 text-center"
-                    style={{ borderColor: scoreColor(job.score), backgroundColor: innerBg }}
-                  >
-                    <p className="text-2xl font-bold" style={{ color: scoreColor(job.score) }}>
-                      {job.score}/10
-                    </p>
-                    <p className="text-xs" style={{ color: textSub }}>Match</p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="rounded-xl text-center" style={{ border: `1px solid ${scoreColor(job.score)}`, padding: '0.4rem 0.7rem' }}>
+                    <p className="nums" style={{ color: scoreColor(job.score), fontWeight: 700, fontSize: '1.25rem', lineHeight: 1 }}>{job.score ?? '—'}<span style={{ color: 'var(--muted)', fontSize: '0.8rem', fontWeight: 500 }}>/10</span></p>
+                    <p className="t-mono" style={{ color: 'var(--muted)', fontSize: '0.6rem', marginTop: '0.2rem' }}>Match</p>
                   </div>
                   <button
-                    onClick={() => toggleSaveJob(job, i)}
-                    className="text-2xl transition hover:scale-110"
+                    onClick={() => toggleSaveJob(job)}
+                    className="inline-flex items-center justify-center rounded-lg"
+                    style={{ width: 48, height: 48, color: isJobSaved(job) ? 'var(--ember)' : 'var(--muted)' }}
+                    aria-pressed={isJobSaved(job)}
+                    aria-label={isJobSaved(job) ? 'Remove from saved' : 'Save this job'}
                     title={isJobSaved(job) ? 'Remove from saved' : 'Save this job'}
                   >
-                    {isJobSaved(job) ? '💖' : '🤍'}
+                    <Heart filled={isJobSaved(job)} />
                   </button>
                 </div>
               </div>
 
-              <p className="text-sm mb-4" style={{ color: textSub }}>{job.description}</p>
+              {job.description && (
+                <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.85rem', fontSize: '0.92rem' }}>{job.description}</p>
+              )}
 
               {job.why_good_fit && (
-                <div
-                  className="rounded-lg p-3 mb-3"
-                  style={{ backgroundColor: innerBg, border: '1px solid #10B981' }}
-                >
-                  <p className="text-sm" style={{ color: textMain }}>
-                    <span style={{ fontWeight: 'bold', color: '#10B981' }}>✨ Why you fit: </span>
-                    {job.why_good_fit}
-                  </p>
+                <div className="rounded-xl" style={{ marginTop: '0.85rem', padding: '0.85rem', background: 'color-mix(in srgb, var(--sage) 8%, var(--surface))', border: '1px solid var(--sage)' }}>
+                  <p className="t-mono" style={{ color: 'var(--sage)' }}>Why you fit</p>
+                  <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.25rem', fontSize: '0.9rem' }}>{job.why_good_fit}</p>
                 </div>
               )}
 
               {job.missing_skills && job.missing_skills.length > 0 && (
-                <div
-                  className="rounded-lg p-3 mb-3"
-                  style={{ backgroundColor: innerBg, border: '1px solid #F59E0B' }}
-                >
-                  <p className="text-sm font-bold mb-1" style={{ color: '#F59E0B' }}>
-                    📚 Skills to develop:
-                  </p>
-                  <div className="flex flex-wrap gap-2">
+                <div style={{ marginTop: '0.85rem' }}>
+                  <p className="t-mono" style={{ color: 'var(--muted)' }}>Skills to develop</p>
+                  <div className="flex flex-wrap gap-2" style={{ marginTop: '0.5rem' }}>
                     {job.missing_skills.map((skill, j) => (
-                      <span
-                        key={j}
-                        className="text-xs px-2 py-1 rounded-full"
-                        style={{
-                          backgroundColor: isDark ? '#334155' : '#FEF3C7',
-                          color: '#F59E0B',
-                        }}
-                      >
-                        {skill}
-                      </span>
+                      <span key={j} className="rounded-full" style={{ padding: '0.25rem 0.65rem', background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--muted)', fontSize: '0.8rem' }}>{skill}</span>
                     ))}
                   </div>
                 </div>
               )}
 
               {job.url && (
-
                 <a
-                
                   href={job.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block text-sm font-bold px-6 py-2 rounded-lg transition hover:opacity-90"
-                  style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
+                  className="btn btn-primary"
+                  style={{ marginTop: '1rem' }}
                 >
-                  Apply Now →
+                  Apply <Arrow />
                 </a>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}
 
-      {/* Empty Filter State */}
+      {/* No jobs match the filters — invitation to loosen them */}
       {jobs.length > 0 && filteredJobs.length === 0 && (
-        <div
-          className="rounded-xl border p-10 text-center"
-          style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-        >
-          <div className="text-5xl mb-4">🔍</div>
-          <h3 className="font-bold mb-2" style={{ color: textMain }}>No jobs match your filters</h3>
-          <p className="text-sm mb-4" style={{ color: textSub }}>Try adjusting or clearing your filters</p>
-          <button
-            onClick={clearFilters}
-            className="font-bold px-6 py-2 rounded-xl transition hover:opacity-90"
-            style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-          >
-            Clear Filters
-          </button>
+        <div className="card text-center" style={{ padding: 'clamp(2rem, 6vw, 2.5rem)', marginTop: '1rem' }}>
+          <h3 className="t-h3">No roles match these filters</h3>
+          <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>Loosen the score or clear a filter to see more.</p>
+          <button onClick={clearFilters} className="btn btn-ghost" style={{ marginTop: '1.25rem' }}>Clear filters</button>
         </div>
       )}
     </div>
