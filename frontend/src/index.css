@@ -1,89 +1,335 @@
+/* Fonts first — Fraunces (display serif) + Inter (body). Mono is a system stack, no download. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400..700&display=swap");
 @import "tailwindcss";
 
-/* Fade in from bottom - for pages */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Register families so Tailwind's default sans (and preflight) use Inter app-wide. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
-/* Fade in - for content */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* ---------------------------------------------------------------------------
+   Palette — "Warm ink & lamplight"
+   Tokens hang off the .light / .dark classes ThemeContext already applies,
+   so every page inherits them with no context plumbing. :root mirrors the
+   dark set (the default theme) to avoid a flash before the class resolves.
+--------------------------------------------------------------------------- */
+:root,
+.dark {
+  color-scheme: dark;
+  --paper:     #1A1815;   /* warm base — never navy */
+  --surface:   #232019;   /* cards, elevated surfaces */
+  --surface-2: #2C271F;   /* inset fields, quiet fills */
+  --ink:       #EFE9DE;   /* primary text */
+  --muted:     #A59C8C;   /* secondary text — warm stone */
+  --line:      #35302A;   /* borders */
+  --anchor:    #7DAEE0;   /* calm blue — links, structure, trust */
+  --ember:     #E9683F;   /* the ONE accent — CTAs, the "Seen" moment */
+  --ember-ink: #F0855F;   /* ember as text/glyphs, AA on dark */
+  --sage:      #7CA987;   /* success, "fixed", high match */
+  --clay:      #D9707C;   /* rejection & critical attention only */
+  --focus:     #7DAEE0;   /* focus ring — visible on every surface */
+  --seen-glow: rgba(233, 104, 63, 0.28);
 }
 
-/* Slide in from left */
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.light {
+  color-scheme: light;
+  --paper:     #F6F2EA;   /* warm off-white — the anti-SaaS signal */
+  --surface:   #FCF9F3;
+  --surface-2: #F0EADF;
+  --ink:       #23211C;
+  --muted:     #6E685E;
+  --line:      #E4DDD0;
+  --anchor:    #2C5F8A;
+  --ember:     #D65438;
+  --ember-ink: #B8431F;   /* darker ember so ember-as-text stays AA on paper */
+  --sage:      #4E7C5A;
+  --clay:      #A83545;
+  --focus:     #2C5F8A;
+  --seen-glow: rgba(214, 84, 56, 0.22);
 }
 
-/* Scale up - for cards on hover */
-@keyframes scaleUp {
-  from { transform: scale(1); }
-  to { transform: scale(1.03); }
-}
-
-/* Soft pulse - for buttons */
-@keyframes softPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.02); }
-}
-
-/* Utility classes */
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out forwards;
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.8s ease-out forwards;
-}
-
-.animate-slide-in-left {
-  animation: slideInLeft 0.5s ease-out forwards;
-}
-
-/* Staggered delay classes for cards */
-.delay-100 { animation-delay: 0.1s; opacity: 0; }
-.delay-200 { animation-delay: 0.2s; opacity: 0; }
-.delay-300 { animation-delay: 0.3s; opacity: 0; }
-.delay-400 { animation-delay: 0.4s; opacity: 0; }
-.delay-500 { animation-delay: 0.5s; opacity: 0; }
-.delay-600 { animation-delay: 0.6s; opacity: 0; }
-
-/* Card hover effect */
-.hover-lift {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(14, 165, 233, 0.15);
-}
-
-/* Button hover glow */
-.btn-glow {
-  transition: all 0.3s ease;
-}
-.btn-glow:hover {
-  box-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
-  transform: translateY(-2px);
-}
-
-/* Smooth transitions everywhere */
+/* ------------------------------- Base -------------------------------------- */
 * {
-  transition-property: background-color, border-color, color, transform, box-shadow;
-  transition-duration: 0.3s;
-  transition-timing-function: ease;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden; /* safety net for the 360px requirement */
+}
+
+::selection {
+  background: var(--ember);
+  color: #fff;
+}
+
+/* Keyboard focus stays visible everywhere; mouse clicks stay clean. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Only surfaces that actually change with the theme get a transition —
+   replaces the old global `* { transition: all }`. */
+body,
+.card,
+.field,
+.btn,
+.tag,
+.surface {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+/* ------------------------------- Type -------------------------------------- */
+/* Fluid scale via clamp() — no per-breakpoint font sizes needed. */
+.t-hero {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(2.25rem, 1.4rem + 4.2vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.t-h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(1.65rem, 1.2rem + 2.2vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.t-h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.t-body {
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  line-height: 1.6;
+}
+
+/* Eyebrow / status-tag / forensic-label texture. */
+.t-mono {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+/* Numbers that shouldn't wobble: scores, match %, timers, the status stack. */
+.nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* ---------------------------- Components ----------------------------------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+}
+
+/* Buttons — all ≥48px tall for touch. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, filter 0.2s ease, transform 0.15s ease;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--ember);
+  color: #fff;
+}
+.btn-primary:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+.btn-primary:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn-ghost:not(:disabled):hover {
+  background: var(--surface-2);
+}
+
+.btn-danger {
+  background: var(--clay);
+  color: #fff;
+}
+.btn-danger:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
+/* Text link in the trust-blue. */
+.link {
+  color: var(--anchor);
+  text-decoration: none;
+  font-weight: 500;
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Inputs / textareas. */
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+.field::placeholder {
+  color: var(--muted);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--anchor);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--anchor) 22%, transparent);
+}
+
+/* ---------------- Signature: the "Seen" status tag ------------------------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.68rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* the silence */
+.tag--muted {
+  color: var(--muted);
+  border-color: var(--line);
+  background: transparent;
+}
+/* the moment of being read — warm, lit, meaning-bearing (not decoration) */
+.tag--seen {
+  color: #fff;
+  background: var(--ember);
+  border-color: var(--ember);
+  box-shadow: 0 0 0 4px var(--seen-glow);
+}
+
+/* The "thread" — the vertical rule that connects moments down the page. */
+.thread {
+  border-left: 2px solid var(--line);
+  padding-left: clamp(1rem, 3vw, 2rem);
+}
+
+/* ------------------------------ Motion ------------------------------------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes seenReveal {
+  0%   { opacity: 0; transform: translateY(8px); box-shadow: 0 0 0 0 transparent; }
+  60%  { opacity: 1; transform: translateY(0); }
+  100% { box-shadow: 0 0 0 4px var(--seen-glow); }
+}
+
+.rise { animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade { animation: fade 0.7s ease-out both; }
+.seen-reveal { animation: seenReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Stagger delays. */
+.d1 { animation-delay: 0.06s; }
+.d2 { animation-delay: 0.12s; }
+.d3 { animation-delay: 0.20s; }
+.d4 { animation-delay: 0.28s; }
+.d5 { animation-delay: 0.38s; }
+.d6 { animation-delay: 0.50s; }
+
+/* Backward-compatible aliases so pages not yet redesigned keep animating
+   safely (no stuck opacity:0, no stray cyan). Removed as each page migrates. */
+.animate-fade-in-up { animation: rise 0.55s ease-out both; }
+.animate-fade-in    { animation: fade 0.7s ease-out both; }
+.animate-slide-in-left { animation: rise 0.5s ease-out both; }
+.delay-100 { animation-delay: 0.10s; }
+.delay-200 { animation-delay: 0.20s; }
+.delay-300 { animation-delay: 0.30s; }
+.delay-400 { animation-delay: 0.40s; }
+.delay-500 { animation-delay: 0.50s; }
+.delay-600 { animation-delay: 0.60s; }
+.hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+.hover-lift:hover { transform: translateY(-4px); box-shadow: 0 10px 25px var(--seen-glow); }
+.btn-glow { transition: all 0.3s ease; }
+
+/* Respect reduced motion — force the final, visible state; never leave
+   opacity:0 as a resting state. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .rise,
+  .fade,
+  .seen-reveal,
+  .animate-fade-in-up,
+  .animate-fade-in,
+  .animate-slide-in-left,
+  [class*="delay-"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

@@ -1,68 +1,162 @@
 import { Link } from 'react-router-dom'
-import { useTheme } from '../context/ThemeContext'
+
+const svg = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
+const Check = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...svg} strokeWidth={2.6}>
+    <path d="M20 6L9 17l-5-5" />
+  </svg>
+)
+const Arrow = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)
+
+// Illustrative applications for the hero "Seen" card — role/company-type, not
+// named companies, so nothing implies a specific employer ghosts people.
+const APPS = [
+  { role: 'Backend intern · fintech', days: 21 },
+  { role: 'New-grad SWE · SaaS', days: 14 },
+  { role: 'SDE I · product company', days: 9 },
+]
+
+// Five real features as stages down the thread. Rejection autopsy (03) sits at
+// the centre and gets the dominant treatment — not a tile in a grid.
+const STAGES = [
+  { n: '01', to: '/upload', title: 'Upload your resume', desc: 'Start here. Everything after this is about you — not a keyword filter.', cue: 'Read in full' },
+  { n: '02', to: '/jobs', title: 'See which roles actually fit', desc: 'Real open positions, scored against your resume, with the reason behind every score.', cue: 'Matched, not guessed' },
+  { n: '03', to: '/rejection', title: 'Rejection autopsy', desc: 'Paste the job description and your resume. Roleflow tells you exactly why you were passed over — the real reason, the issues, and the fix. The thing the silence never told you.', cue: 'No one else does this', featured: true },
+  { n: '04', to: '/interview', title: 'Practice interviews out loud', desc: 'Answer real questions by voice and get feedback on what you actually said.', cue: 'Heard, then scored' },
+  { n: '05', to: '/dreamjob', title: 'Plan the path to your dream role', desc: 'A six-month roadmap from where you are now to the job you actually want.', cue: 'Where you are, to there' },
+]
+
+const SOON = [
+  { title: 'Job market pulse', desc: 'Which skills are in demand right now, and what to learn next.' },
+  { title: 'Career DNA profile', desc: 'The kind of work you fit, matched to roles that suit how you work.' },
+]
 
 export default function Home() {
-  const { isDark } = useTheme()
-
- const textMain = isDark ? '#F1F5F9' : '#0F172A'
-  const textSub = isDark ? '#94A3B8' : '#64748B'
-  const cardBg = isDark ? '#1E293B' : '#FFFFFF'
-  const cardBorder = isDark ? '#334155' : '#BAE6FD'
-
-  const features = [
-   { icon: '◎', title: 'Voice Interview Simulator', desc: 'Practice interviews out loud and get AI feedback on your answers.', accent: '#0EA5E9', link: '/interview', status: 'live' },
-    { icon: '◇', title: 'Rejection Autopsy', desc: 'Find out exactly why you got rejected and how to fix it.', accent: '#06B6D4', link: '/rejection', status: 'live' },
-    { icon: '◐', title: 'Dream Job Roadmap', desc: 'Get a 6-month plan to become qualified for your dream job.', accent: '#0EA5E9', link: '/dreamjob', status: 'live' },
-    { icon: '◆', title: 'Smart Job Matcher', desc: 'AI matches your resume to real open positions worldwide.', accent: '#06B6D4', link: '/jobs', status: 'live' },
-    { icon: '◈', title: 'Job Market Pulse', desc: 'See which skills are in demand right now and what to learn next.', accent: '#0EA5E9', link: '#', status: 'soon' },
-    { icon: '◉', title: 'Career DNA Profile', desc: 'Discover your career personality and get matched to jobs that fit your style.', accent: '#06B6D4', link: '#', status: 'soon' },
-  ]
-
   return (
-    <div className="max-w-5xl mx-auto px-6 py-16 animate-fade-in-up">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
 
-      {/* Hero Section */}
-     <div className="text-center mb-16 animate-fade-in">
-        <h1 className="text-5xl font-bold mb-4" style={{ color: textMain }}>
-          Find Your Dream Job with <span style={{ color: '#0EA5E9' }}>AI</span>
-        </h1>
-        <p className="text-lg mb-8" style={{ color: textSub }}>
-          Upload your resume and let AI match you with the perfect jobs,
-          tailor your applications, and prepare you for interviews.
-        </p>
-        <Link
-          to="/upload"
-          className="inline-block font-bold py-4 px-10 rounded-xl text-lg transition hover:opacity-90"
-          style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-        >
-          Upload Resume — Get Started
-        </Link>
-      </div>
-
-      {/* Features Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {features.map((f, i) => (
-          <div
-            key={i}
-            className={`rounded-xl p-6 border animate-fade-in-up hover-lift delay-${(i + 1) * 100}`}
-
-            style={{
-              backgroundColor: cardBg,
-              borderColor: cardBorder,
-              borderTop: `3px solid ${f.accent}`,
-            }}
-          >
-           {f.status === 'soon' && (
-              <span className="absolute top-3 right-3 text-xs font-bold px-2 py-1 rounded-full" style={{ backgroundColor: '#F59E0B', color: '#FFFFFF' }}>
-                Coming Soon
-              </span>
-            )}
-            <div className="text-3xl mb-3" style={{ color: f.accent }}>{f.icon}</div>
-            <h3 className="font-bold text-lg mb-2" style={{ color: textMain }}>{f.title}</h3>
-            <p className="text-sm" style={{ color: textSub }}>{f.desc}</p>
+      {/* Hero — lead with the silence, then answer it */}
+      <section className="grid gap-10 md:grid-cols-2 md:items-center">
+        <div>
+          <h1 className="t-hero rise">
+            You applied to dozens of roles.<br />Nobody wrote back.
+          </h1>
+          <p className="t-body rise d1" style={{ color: 'var(--muted)', marginTop: '1.25rem', maxWidth: '46ch' }}>
+            The silence is the hard part — no reason, no feedback, no idea if anyone read your name.
+            Roleflow reads your resume the way a recruiter never got to, and tells you what that silence meant.
+          </p>
+          <div className="rise d2 flex flex-col sm:flex-row gap-3" style={{ marginTop: '2rem' }}>
+            <Link to="/upload" className="btn btn-primary w-full sm:w-auto">Upload resume</Link>
+            <a href="#flow" className="btn btn-ghost w-full sm:w-auto">See how it works</a>
           </div>
-        ))}
-      </div>
+        </div>
+
+        {/* The "Seen" signature card */}
+        <div className="card rise d3" style={{ padding: '1.25rem' }}>
+          <p className="t-mono" style={{ color: 'var(--muted)', marginBottom: '0.5rem' }}>Your applications</p>
+          <ul>
+            {APPS.map((a, i) => (
+              <li
+                key={a.role}
+                className="flex items-center justify-between gap-3"
+                style={{ padding: '0.85rem 0', borderTop: i ? '1px solid var(--line)' : 'none' }}
+              >
+                <span style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>{a.role}</span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className="t-mono nums" style={{ color: 'var(--muted)', textTransform: 'none', letterSpacing: 0 }}>{a.days}d</span>
+                  <span className="tag tag--muted">No reply</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div style={{ marginTop: '0.25rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
+            <div className="flex items-center justify-between gap-3">
+              <span style={{ color: 'var(--ink)', fontWeight: 600 }}>Roleflow</span>
+              <span className="tag tag--seen"><Check /> Seen</span>
+            </div>
+            <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.95rem', marginTop: '0.5rem' }}>
+              Read your resume in full — here's what the silence meant.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* The flow — five real features as stages down the thread */}
+      <section id="flow" style={{ marginTop: 'clamp(4rem, 8vw, 6rem)', scrollMarginTop: '5rem' }}>
+        <p className="t-mono" style={{ color: 'var(--muted)' }}>What Roleflow does</p>
+        <h2 className="t-h2" style={{ marginTop: '0.5rem' }}>From silence to a straight answer</h2>
+
+        <div className="thread flex flex-col gap-2" style={{ marginTop: '2rem' }}>
+          {STAGES.map((s, i) =>
+            s.featured ? (
+              <Link
+                key={s.to}
+                to={s.to}
+                className="rise group rounded-2xl border transition-colors"
+                style={{ borderColor: 'var(--ember)', background: 'var(--surface)', boxShadow: '0 0 0 4px var(--seen-glow)', padding: 'clamp(1.5rem, 4vw, 2rem)', animationDelay: `${i * 0.06 + 0.1}s`, marginBlock: '0.5rem' }}
+              >
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className="t-mono nums" style={{ color: 'var(--ember-ink)' }}>{s.n}</span>
+                  <span className="tag tag--seen"><Check /> {s.cue}</span>
+                </div>
+                <h3 className="t-h2" style={{ marginTop: '0.75rem' }}>{s.title}</h3>
+                <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.5rem', maxWidth: '54ch' }}>{s.desc}</p>
+                <span className="inline-flex items-center gap-2" style={{ color: 'var(--ember-ink)', fontWeight: 600, marginTop: '1.25rem' }}>
+                  Analyze a rejection
+                  <span className="transition-transform group-hover:translate-x-1"><Arrow /></span>
+                </span>
+              </Link>
+            ) : (
+              <Link
+                key={s.to}
+                to={s.to}
+                className="rise group flex items-start gap-4 rounded-xl p-4 sm:p-5 transition-colors [background:transparent] hover:[background:var(--surface-2)]"
+                style={{ animationDelay: `${i * 0.06 + 0.1}s` }}
+              >
+                <span className="t-mono nums" style={{ color: 'var(--muted)', paddingTop: '0.15rem' }}>{s.n}</span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="t-h3">{s.title}</h3>
+                  <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.25rem' }}>{s.desc}</p>
+                  <span className="tag tag--muted" style={{ marginTop: '0.75rem' }}>{s.cue}</span>
+                </div>
+                <span className="shrink-0 self-center transition-transform group-hover:translate-x-1" style={{ color: 'var(--muted)' }}><Arrow /></span>
+              </Link>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* Honestly-labelled, not-yet-built */}
+      <section style={{ marginTop: 'clamp(3.5rem, 7vw, 5rem)' }}>
+        <div className="flex items-center gap-3">
+          <p className="t-mono" style={{ color: 'var(--muted)' }}>Not yet</p>
+          <span className="tag tag--muted">Coming soon</span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2" style={{ marginTop: '1.25rem' }}>
+          {SOON.map((f) => (
+            <div key={f.title} className="rounded-xl p-5" style={{ border: '1px dashed var(--line)', background: 'transparent' }}>
+              <h3 className="t-h3" style={{ color: 'var(--muted)' }}>{f.title}</h3>
+              <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.25rem' }}>{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <section
+        className="rounded-2xl"
+        style={{ marginTop: 'clamp(4rem, 8vw, 6rem)', padding: 'clamp(1.5rem, 5vw, 2.5rem)', border: '1px solid var(--line)', background: 'var(--surface)' }}
+      >
+        <h2 className="t-h2">Start with the one thing you control.</h2>
+        <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.5rem', maxWidth: '48ch' }}>
+          Upload your resume. In a minute you'll know how it reads, where it fits, and what the silence has been about.
+        </p>
+        <Link to="/upload" className="btn btn-primary w-full sm:w-auto" style={{ marginTop: '1.5rem' }}>Upload resume</Link>
+      </section>
 
     </div>
   )

@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useTheme } from '../context/ThemeContext'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getUserId } from '../userId'
 
+const Arrow = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)
+
+const statAccents = ['var(--anchor)', 'var(--ember)', 'var(--sage)', 'var(--muted)']
+
 export default function Dashboard() {
-  const { isDark } = useTheme()
   const { user } = useAuth()
   const navigate = useNavigate()
   const [resumeText, setResumeText] = useState('')
   const [wordCount, setWordCount] = useState(0)
   const [loading, setLoading] = useState(true)
-
-  const textMain = isDark ? '#F1F5F9' : '#0F172A'
-  const textSub = isDark ? '#94A3B8' : '#64748B'
-  const cardBg = isDark ? '#1E293B' : '#FFFFFF'
-  const cardBorder = isDark ? '#334155' : '#BAE6FD'
 
   useEffect(() => {
     const loadResume = async () => {
@@ -49,7 +50,6 @@ export default function Dashboard() {
     loadResume()
   }, [])
 
-  // Personalized greeting based on time
   const getGreeting = () => {
     const hour = new Date().getHours()
     if (hour < 12) return 'Good morning'
@@ -60,133 +60,77 @@ export default function Dashboard() {
   const firstName = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
 
   const stats = [
-    { label: 'Words in Resume', value: wordCount, icon: '📝', accent: '#0EA5E9' },
-    { label: 'Characters', value: resumeText.length.toLocaleString(), icon: '🔤', accent: '#06B6D4' },
-    { label: 'AI Features Ready', value: '4', icon: '⚡', accent: '#10B981' },
-    { label: 'Status', value: 'Active', icon: '🚀', accent: '#F59E0B' },
+    { label: 'Words in resume', value: wordCount },
+    { label: 'Characters', value: resumeText.length.toLocaleString() },
+    { label: 'AI features ready', value: '4' },
+    { label: 'Status', value: 'Active' },
   ]
 
   const actionCards = [
-    { icon: '💼', title: 'Find Job Matches', desc: 'AI-matched jobs from real openings', path: '/jobs', accent: '#0EA5E9' },
-    { icon: '🎤', title: 'Practice Interview', desc: 'Voice-based AI coaching', path: '/interview', accent: '#06B6D4' },
-    { icon: '🔍', title: 'Rejection Autopsy', desc: 'Understand rejections deeply', path: '/rejection', accent: '#0EA5E9' },
-    { icon: '🌱', title: 'Dream Job Roadmap', desc: '6-month personalized plan', path: '/dreamjob', accent: '#06B6D4' },
+    { title: 'Job matches', desc: 'Real openings scored against your resume', path: '/jobs' },
+    { title: 'Interview practice', desc: 'Answer by voice, get feedback on what you said', path: '/interview' },
+    { title: 'Rejection autopsy', desc: 'Understand why you were passed over, and how to fix it', path: '/rejection' },
+    { title: 'Dream job roadmap', desc: 'A six-month plan to your target role', path: '/dreamjob' },
   ]
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-6 py-20 text-center animate-fade-in-up">
-        <div className="text-6xl mb-4 animate-pulse">🚀</div>
-        <p style={{ color: textSub }}>Loading your dashboard...</p>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-20">
+        <p className="t-mono" style={{ color: 'var(--muted)' }}>Loading your dashboard…</p>
       </div>
     )
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12 animate-fade-in-up">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
 
-      {/* Greeting Section */}
-      <div className="mb-10">
-        <p className="text-sm mb-1" style={{ color: textSub }}>{getGreeting()},</p>
-        <h1 className="text-4xl font-bold mb-2" style={{ color: textMain }}>
-          {firstName} 👋
-        </h1>
-        <p style={{ color: textSub }}>
-          Welcome back! Your career command center is ready.
-        </p>
-      </div>
+      <header>
+        <p className="t-mono" style={{ color: 'var(--muted)' }}>{getGreeting()}</p>
+        <h1 className="t-hero" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>{firstName}</h1>
+        <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.75rem' }}>Your resume is in. Here's what you can do with it.</p>
+      </header>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-        {stats.map((stat, i) => (
-          <div
-            key={i}
-            className={`rounded-xl p-5 border animate-fade-in-up delay-${(i + 1) * 100} hover-lift`}
-            style={{
-              backgroundColor: cardBg,
-              borderColor: cardBorder,
-              borderLeft: `3px solid ${stat.accent}`,
-            }}
-          >
-            <div className="text-2xl mb-2">{stat.icon}</div>
-            <div className="text-2xl font-bold mb-1" style={{ color: textMain }}>{stat.value}</div>
-            <div className="text-xs" style={{ color: textSub }}>{stat.label}</div>
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" style={{ marginTop: '2rem' }}>
+        {stats.map((s, i) => (
+          <div key={i} className="card" style={{ padding: '1.1rem', borderLeft: `3px solid ${statAccents[i % statAccents.length]}` }}>
+            <div className="nums" style={{ color: 'var(--ink)', fontWeight: 700, fontSize: '1.5rem', lineHeight: 1 }}>{s.value}</div>
+            <div className="t-mono" style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>{s.label}</div>
           </div>
         ))}
       </div>
 
-      {/* Quick Actions */}
-      <h2 className="text-2xl font-bold mb-4" style={{ color: textMain }}>
-        Quick Actions
-      </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-        {actionCards.map((card, i) => (
-          <div
-            key={i}
-            onClick={() => navigate(card.path)}
-            className={`rounded-xl border p-6 cursor-pointer hover-lift animate-fade-in-up delay-${(i + 1) * 100}`}
-            style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-          >
-            <div className="flex items-start gap-4">
-              <div
-                className="text-3xl w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ backgroundColor: `${card.accent}20` }}
-              >
-                {card.icon}
-              </div>
-              <div className="flex-1">
-                <h3 className="font-bold text-lg mb-1" style={{ color: textMain }}>{card.title}</h3>
-                <p className="text-sm mb-2" style={{ color: textSub }}>{card.desc}</p>
-                <span className="text-sm font-semibold" style={{ color: card.accent }}>
-                  Open →
-                </span>
-              </div>
+      {/* Quick actions */}
+      <h2 className="t-h2" style={{ marginTop: '2.5rem' }}>Quick actions</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4" style={{ marginTop: '1rem' }}>
+        {actionCards.map((c, i) => (
+          <Link key={i} to={c.path} className="card group flex items-center justify-between gap-3 transition-colors hover:[background:var(--surface-2)]" style={{ padding: 'clamp(1.1rem, 3vw, 1.4rem)' }}>
+            <div className="min-w-0">
+              <h3 className="t-h3">{c.title}</h3>
+              <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.2rem', fontSize: '0.9rem' }}>{c.desc}</p>
             </div>
-          </div>
+            <span className="shrink-0 transition-transform group-hover:translate-x-1" style={{ color: 'var(--muted)' }}><Arrow /></span>
+          </Link>
         ))}
       </div>
 
-      {/* Resume Preview */}
-      <div
-        className="rounded-xl border p-6 mb-10"
-        style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-      >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold" style={{ color: textMain }}>📄 Your Resume</h2>
-          <button
-            onClick={() => navigate('/upload')}
-            className="text-sm font-semibold px-4 py-2 rounded-full transition hover:opacity-80"
-            style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-          >
-            Upload New
-          </button>
+      {/* Resume preview */}
+      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '2.5rem' }}>
+        <div className="flex items-center justify-between gap-3" style={{ marginBottom: '1rem' }}>
+          <h2 className="t-h3">Your resume</h2>
+          <button onClick={() => navigate('/upload')} className="btn btn-ghost">Upload new</button>
         </div>
-        <div
-          className="text-sm leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg p-4"
-          style={{
-            color: textSub,
-            backgroundColor: isDark ? '#0C1929' : '#F0F9FF',
-          }}
-        >
+        <div className="rounded-xl" style={{ background: 'var(--surface-2)', padding: '1rem', maxHeight: '12rem', overflowY: 'auto', whiteSpace: 'pre-wrap', color: 'var(--muted)', fontSize: '0.85rem', lineHeight: 1.6 }}>
           {resumeText.slice(0, 800)}
-          {resumeText.length > 800 && '...'}
+          {resumeText.length > 800 && '…'}
         </div>
       </div>
 
-      {/* Pro Tip Card */}
-      <div
-        className="rounded-xl p-6 text-center"
-        style={{
-          background: isDark
-            ? 'linear-gradient(135deg, #1E293B 0%, #0C1929 100%)'
-            : 'linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%)',
-          border: `1px solid ${cardBorder}`,
-        }}
-      >
-        <div className="text-3xl mb-2">💡</div>
-        <h3 className="font-bold mb-1" style={{ color: textMain }}>Pro Tip</h3>
-        <p className="text-sm max-w-md mx-auto" style={{ color: textSub }}>
-          Practice at least 3 interview questions daily. Consistency beats intensity for landing your dream job!
+      {/* Tip */}
+      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }}>
+        <p className="t-mono" style={{ color: 'var(--ember-ink)' }}>Tip</p>
+        <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.5rem', maxWidth: '52ch' }}>
+          Practice three interview questions a day. Small and steady moves the needle more than cramming the night before.
         </p>
       </div>
 
