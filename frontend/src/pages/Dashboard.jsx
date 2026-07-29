@@ -2,12 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getUserId } from '../userId'
-
-const Arrow = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-)
+import { IconArrow } from '../components/icons'
 
 const statAccents = ['var(--anchor)', 'var(--ember)', 'var(--sage)', 'var(--muted)']
 
@@ -109,7 +104,7 @@ export default function Dashboard() {
               <h3 className="t-h3">{c.title}</h3>
               <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.2rem', fontSize: '0.9rem' }}>{c.desc}</p>
             </div>
-            <span className="shrink-0 arrow-nudge" style={{ color: 'var(--muted)' }}><Arrow /></span>
+            <span className="shrink-0 arrow-nudge" style={{ color: 'var(--muted)' }}><IconArrow /></span>
           </Link>
         ))}
       </div>

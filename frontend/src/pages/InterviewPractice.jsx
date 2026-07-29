@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { IconArrow, IconCheck, IconMic } from '../components/icons'
 
 const QUESTION_BANK = {
   general: {
@@ -44,18 +45,6 @@ const QUESTION_BANK = {
     ],
   },
 }
-
-const Mic = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="9" y="3" width="6" height="11" rx="3" />
-    <path d="M6 11a6 6 0 0 0 12 0M12 17v4" />
-  </svg>
-)
-const Check = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 6L9 17l-5-5" />
-  </svg>
-)
 
 const scoreCol = (s) => (s >= 8 ? 'var(--sage)' : s >= 6 ? 'var(--ember-ink)' : 'var(--clay)')
 
@@ -255,7 +244,7 @@ export default function InterviewPractice() {
           {recording ? (
             <><span className="animate-pulse" aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 999, background: '#fff' }} /> Recording — speak now</>
           ) : (
-            <><Mic /> Start speaking</>
+            <><IconMic /> Start speaking</>
           )}
         </button>
 
@@ -280,7 +269,7 @@ export default function InterviewPractice() {
       {feedback && (
         <section className="card rise" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }} aria-live="polite">
           <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: '1rem' }}>
-            <span className="tag tag--seen"><Check /> Heard</span>
+            <span className="tag tag--seen"><IconCheck /> Heard</span>
             <h3 className="t-h3">Feedback</h3>
           </div>
 
@@ -318,7 +307,7 @@ export default function InterviewPractice() {
               <div className="flex flex-col gap-1" style={{ marginTop: '0.5rem' }}>
                 {feedback.improvements.map((imp, i) => (
                   <div key={i} className="flex gap-2 rounded-lg" style={{ background: 'var(--surface-2)', padding: '0.5rem 0.7rem' }}>
-                    <span style={{ color: 'var(--ember-ink)', fontWeight: 700 }}>→</span>
+                    <span style={{ color: 'var(--ember-ink)', marginTop: '0.25rem', flexShrink: 0 }}><IconArrow size={14} /></span>
                     <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{imp}</p>
                   </div>
                 ))}

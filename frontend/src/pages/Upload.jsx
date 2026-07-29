@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getUserId } from '../userId'
-
-const UploadIcon = () => (
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 16V4M7 9l5-5 5 5" />
-    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-  </svg>
-)
+import { IconUpload } from '../components/icons'
 
 export default function Upload() {
   const [file, setFile] = useState(null)
@@ -70,7 +64,7 @@ export default function Upload() {
         className="w-full rounded-2xl transition-colors [background:var(--surface)] hover:[background:var(--surface-2)]"
         style={{ marginTop: '2rem', border: '2px dashed var(--line)', padding: 'clamp(2rem, 8vw, 3rem)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}
       >
-        <span style={{ color: file ? 'var(--sage)' : 'var(--muted)' }}><UploadIcon /></span>
+        <span style={{ color: file ? 'var(--sage)' : 'var(--muted)' }}><IconUpload /></span>
         {file ? (
           <span className="t-body" style={{ color: 'var(--sage)', fontWeight: 600, wordBreak: 'break-word' }}>{file.name}</span>
         ) : (

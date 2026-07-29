@@ -236,6 +236,100 @@ body,
   filter: brightness(1.06);
 }
 
+/* -------------- Signature: the hero CTA (one button, app-wide) -------------
+   Deliberately the ONLY button with a richer interaction — the rarity is what
+   makes it read as premium. Every other button keeps the quiet lift+press.
+   Two layers at 0.26s on the same ease-out quint used elsewhere (no overshoot,
+   so no bounce, and it resets instantly under repeat clicks):
+     1. a fill that wipes IN from the left and OUT to the right
+     2. an arrow that exits right while its twin enters from the left
+   Attach as: .btn .btn-primary .btn-cta
+--------------------------------------------------------------------------- */
+.btn-cta {
+  position: relative;
+  /* Contains the negative-z fill so it can't escape behind the page. */
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* The fill sits above .btn-primary's ember background but below the label:
+   negative-z children paint after the element's own background and before its
+   in-flow content, so the text needs no wrapper element. */
+.btn-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #fff 10%, transparent) 0%,
+    color-mix(in srgb, #fff 18%, transparent) 100%
+  );
+  transform: scaleX(0);
+  /* Leaving: collapse toward the right, so the fill exits the way it came in
+     rather than un-wiping backwards. The origin flips on the active states. */
+  transform-origin: right center;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The fill IS the lightening — drop .btn-primary's brightness so the two
+   don't stack into a washed-out hover. */
+.btn-cta:not(:disabled):hover {
+  filter: none;
+}
+
+/* Fixed-size window; the two arrows are stacked absolutely inside it. */
+.btn-cta__arrow {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  overflow: hidden;
+}
+.btn-cta__arrow > * {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Rest: the first arrow sits in place, its twin waits off to the left. */
+.btn-cta__arrow > :first-child {
+  transform: translateX(0);
+}
+.btn-cta__arrow > :last-child {
+  transform: translateX(-165%);
+}
+
+/* Hover is gated so touch devices never get stuck in a sticky hover state. */
+@media (hover: hover) {
+  .btn-cta:not(:disabled):hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .btn-cta:not(:disabled):hover .btn-cta__arrow > :first-child {
+    transform: translateX(165%);
+  }
+  .btn-cta:not(:disabled):hover .btn-cta__arrow > :last-child {
+    transform: translateX(0);
+  }
+}
+
+/* Touch and keyboard drive the same treatment, so the button is fully usable
+   and expressive without a pointer. */
+.btn-cta:not(:disabled):active::before,
+.btn-cta:not(:disabled):focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.btn-cta:not(:disabled):active .btn-cta__arrow > :first-child,
+.btn-cta:not(:disabled):focus-visible .btn-cta__arrow > :first-child {
+  transform: translateX(165%);
+}
+.btn-cta:not(:disabled):active .btn-cta__arrow > :last-child,
+.btn-cta:not(:disabled):focus-visible .btn-cta__arrow > :last-child {
+  transform: translateX(0);
+}
+
 /* Text link in the trust-blue. */
 .link {
   color: var(--anchor);
@@ -308,7 +402,7 @@ body,
 
 /* ------------------------------ Motion ------------------------------------- */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes fade {
@@ -321,17 +415,22 @@ body,
   100% { box-shadow: 0 0 0 4px var(--seen-glow); }
 }
 
-.rise { animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.fade { animation: fade 0.7s ease-out both; }
+.rise { animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade { animation: fade 0.4s ease-out both; }
 .seen-reveal { animation: seenReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-/* Stagger delays. */
-.d1 { animation-delay: 0.06s; }
-.d2 { animation-delay: 0.12s; }
-.d3 { animation-delay: 0.20s; }
-.d4 { animation-delay: 0.28s; }
-.d5 { animation-delay: 0.38s; }
-.d6 { animation-delay: 0.50s; }
+/* Stagger delays — a uniform 0.07s step so siblings cascade at an even rhythm
+   instead of drifting further apart the further down the page they sit. */
+.d1  { animation-delay: 0.07s; }
+.d2  { animation-delay: 0.14s; }
+.d3  { animation-delay: 0.21s; }
+.d4  { animation-delay: 0.28s; }
+.d5  { animation-delay: 0.35s; }
+.d6  { animation-delay: 0.42s; }
+.d7  { animation-delay: 0.49s; }
+.d8  { animation-delay: 0.56s; }
+.d9  { animation-delay: 0.63s; }
+.d10 { animation-delay: 0.70s; }
 
 /* Backward-compatible aliases so pages not yet redesigned keep animating
    safely (no stuck opacity:0, no stray cyan). Removed as each page migrates. */
@@ -356,6 +455,11 @@ body,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    /* Delay must be killed too, and with !important so it also beats the
+       inline `style={{ animationDelay }}` some pages still set — otherwise a
+       staggered element sits at the keyframe's opacity:0 for the full delay
+       before snapping in, which is exactly the stuck-invisible case. */
+    animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
@@ -376,5 +480,27 @@ body,
   .card-link:active,
   .group:hover .arrow-nudge {
     transform: none !important;
+  }
+
+  /* Hero CTA falls back to a plain colour change. The global rule above only
+     zeroes transition *duration*, which would still let the fill and the two
+     arrows snap between positions — a jump is still motion. So the fill is
+     pre-expanded and merely fades, the twin arrow is removed outright, and the
+     remaining arrow is pinned in place. */
+  .btn-cta::before {
+    transform: scaleX(1) !important;
+    transform-origin: center !important;
+    opacity: 0;
+  }
+  .btn-cta:not(:disabled):hover::before,
+  .btn-cta:not(:disabled):active::before,
+  .btn-cta:not(:disabled):focus-visible::before {
+    opacity: 1;
+  }
+  .btn-cta__arrow > * {
+    transform: none !important;
+  }
+  .btn-cta__arrow > :last-child {
+    display: none;
   }
 }

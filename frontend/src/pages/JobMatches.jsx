@@ -1,23 +1,7 @@
 import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
-
-const svg = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
-const Check = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...svg} strokeWidth={2.6}>
-    <path d="M20 6L9 17l-5-5" />
-  </svg>
-)
-const Arrow = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-)
-const Heart = ({ filled }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20.8 6.6a5 5 0 0 0-7.1 0L12 8.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z" />
-  </svg>
-)
+import { IconArrow, IconCheck, IconHeart } from '../components/icons'
 
 export default function JobMatches() {
   const navigate = useNavigate()
@@ -199,7 +183,7 @@ export default function JobMatches() {
       {/* The Seen moment + result count */}
       {jobs.length > 0 && (
         <div className="flex items-center gap-3 flex-wrap" style={{ marginTop: '2rem' }}>
-          <span className="tag tag--seen"><Check /> Seen</span>
+          <span className="tag tag--seen"><IconCheck /> Seen</span>
           <span className="t-body" style={{ color: 'var(--muted)' }}>Read your resume — {jobs.length} roles scored.</span>
         </div>
       )}
@@ -283,7 +267,7 @@ export default function JobMatches() {
                     aria-label={isJobSaved(job) ? 'Remove from saved' : 'Save this job'}
                     title={isJobSaved(job) ? 'Remove from saved' : 'Save this job'}
                   >
-                    <Heart filled={isJobSaved(job)} />
+                    <IconHeart fill={isJobSaved(job) ? 'currentColor' : 'none'} />
                   </button>
                 </div>
               </div>
@@ -318,7 +302,7 @@ export default function JobMatches() {
                   className="btn btn-primary"
                   style={{ marginTop: '1rem' }}
                 >
-                  Apply <Arrow />
+                  Apply <IconArrow />
                 </a>
               )}
             </article>

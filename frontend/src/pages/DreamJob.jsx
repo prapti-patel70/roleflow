@@ -1,11 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-
-const Check = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 6L9 17l-5-5" />
-  </svg>
-)
+import { IconCheck } from '../components/icons'
 
 const monthAccents = ['var(--anchor)', 'var(--ember)', 'var(--sage)']
 
@@ -80,7 +75,7 @@ export default function DreamJob() {
         <section className="rise" style={{ marginTop: 'clamp(2.5rem, 6vw, 3.5rem)' }} aria-live="polite">
 
           <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: '1.25rem' }}>
-            <span className="tag tag--seen"><Check /> Seen</span>
+            <span className="tag tag--seen"><IconCheck /> Seen</span>
             <span className="t-body" style={{ color: 'var(--muted)' }}>Read where you are — here's the path.</span>
           </div>
 
@@ -117,7 +112,7 @@ export default function DreamJob() {
                 <div className="flex flex-col gap-1.5" style={{ marginTop: '0.85rem' }}>
                   {month.actions.map((action, j) => (
                     <div key={j} className="flex gap-2 items-start">
-                      <span style={{ color: 'var(--sage)', marginTop: '0.2rem', flexShrink: 0 }}><Check /></span>
+                      <span style={{ color: 'var(--sage)', marginTop: '0.2rem', flexShrink: 0 }}><IconCheck /></span>
                       <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{action}</p>
                     </div>
                   ))}

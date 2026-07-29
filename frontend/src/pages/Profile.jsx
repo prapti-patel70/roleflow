@@ -4,18 +4,7 @@ import toast from 'react-hot-toast'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
 import { getUserId } from '../userId'
-
-const svg = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' }
-const Check = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...svg} strokeWidth={2.6}>
-    <path d="M20 6L9 17l-5-5" />
-  </svg>
-)
-const Arrow = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" {...svg} strokeWidth={1.7}>
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-)
+import { IconArrow, IconCheck } from '../components/icons'
 
 export default function Profile() {
   const { isDark, toggle } = useTheme()
@@ -128,7 +117,7 @@ export default function Profile() {
             <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{hasResume ? 'Roleflow has read it in full.' : 'Not uploaded yet.'}</p>
           </div>
           {hasResume
-            ? <span className="tag tag--seen shrink-0"><Check /> Seen</span>
+            ? <span className="tag tag--seen shrink-0"><IconCheck /> Seen</span>
             : <span className="tag tag--muted shrink-0">No resume</span>}
         </div>
 
@@ -152,7 +141,7 @@ export default function Profile() {
             <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600, marginTop: '0.15rem' }}>{nextStep.label}</p>
             <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{nextStep.hint}</p>
           </div>
-          <span className="shrink-0 arrow-nudge" style={{ color: 'var(--muted)' }}><Arrow /></span>
+          <span className="shrink-0 arrow-nudge" style={{ color: 'var(--muted)' }}><IconArrow /></span>
         </Link>
       </div>
 

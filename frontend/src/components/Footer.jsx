@@ -1,11 +1,5 @@
 import { Link } from 'react-router-dom'
-
-const Mark = () => (
-  <svg width="15" height="22" viewBox="0 0 16 24" fill="none" aria-hidden="true">
-    <line x1="4" y1="2" x2="4" y2="22" stroke="var(--line)" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="4" cy="12" r="4" fill="var(--ember)" />
-  </svg>
-)
+import { BrandMark } from './icons'
 
 const FEATURES = [
   { to: '/upload', label: 'Upload resume' },
@@ -33,7 +27,7 @@ export default function Footer() {
               className="inline-flex items-center gap-2"
               style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.35rem', letterSpacing: '-0.01em', color: 'var(--ink)' }}
             >
-              <Mark />
+              <BrandMark />
               Roleflow
             </Link>
             <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.75rem', maxWidth: '34ch' }}>

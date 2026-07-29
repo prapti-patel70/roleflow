@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
 import { useAuth } from '../context/AuthContext'
+import { BrandMark, IconClose, IconMenu, IconMoon, IconSun, IconUser } from './icons'
 
 const LINKS = [
   { to: '/', label: 'Home' },
@@ -11,42 +12,6 @@ const LINKS = [
   { to: '/rejection', label: 'Rejection autopsy' },
   { to: '/dreamjob', label: 'Dream job' },
 ]
-
-const svg = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
-
-const SunIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-  </svg>
-)
-const MoonIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
-    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-  </svg>
-)
-const MenuIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
-    <path d="M4 7h16M4 12h16M4 17h16" />
-  </svg>
-)
-const CloseIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-)
-const UserIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" {...svg}>
-    <circle cx="12" cy="8" r="3.2" />
-    <path d="M5 20a7 7 0 0 1 14 0" />
-  </svg>
-)
-const Mark = () => (
-  <svg width="16" height="24" viewBox="0 0 16 24" fill="none" aria-hidden="true">
-    <line x1="4" y1="2" x2="4" y2="22" stroke="var(--line)" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="4" cy="12" r="4" fill="var(--ember)" />
-  </svg>
-)
 
 export default function Navbar() {
   const { isDark, toggle } = useTheme()
@@ -81,7 +46,7 @@ export default function Navbar() {
             className="flex items-center gap-2 shrink-0 rounded-lg"
             style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.35rem', letterSpacing: '-0.01em', color: 'var(--ink)' }}
           >
-            <Mark />
+            <BrandMark />
             Roleflow
           </Link>
 
@@ -108,7 +73,7 @@ export default function Navbar() {
               className={iconBtn}
               style={{ ...iconBtnSize, color: 'var(--muted)' }}
             >
-              {isDark ? <SunIcon /> : <MoonIcon />}
+              {isDark ? <IconSun /> : <IconMoon />}
             </button>
 
             {/* Desktop auth */}
@@ -120,7 +85,7 @@ export default function Navbar() {
                     className="inline-flex items-center gap-2 px-3 rounded-lg text-sm font-medium"
                     style={{ height: 48, color: 'var(--ink)' }}
                   >
-                    <UserIcon />
+                    <IconUser />
                     {user.email?.split('@')[0]}
                   </button>
                   <button onClick={handleLogout} className="btn btn-ghost">Log out</button>
@@ -139,7 +104,7 @@ export default function Navbar() {
               aria-controls="mobile-menu"
               onClick={() => setOpen((v) => !v)}
             >
-              {open ? <CloseIcon /> : <MenuIcon />}
+              {open ? <IconClose /> : <IconMenu />}
             </button>
           </div>
         </div>
@@ -173,7 +138,7 @@ export default function Navbar() {
                       className="btn btn-ghost w-full"
                       style={{ justifyContent: 'flex-start' }}
                     >
-                      <UserIcon />
+                      <IconUser />
                       {user.email?.split('@')[0]}
                     </button>
                     <button onClick={handleLogout} className="btn btn-ghost w-full">Log out</button>

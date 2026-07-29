@@ -1,17 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-
-const svg = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' }
-const Check = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" {...svg} strokeWidth={2.6}>
-    <path d="M20 6L9 17l-5-5" />
-  </svg>
-)
-const XMark = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" {...svg} strokeWidth={2.2}>
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-)
+import { IconCheck, IconMark } from '../components/icons'
 
 export default function RejectionAutopsy() {
   const [jobDesc, setJobDesc] = useState('')
@@ -102,7 +91,7 @@ export default function RejectionAutopsy() {
 
           {/* The Seen moment */}
           <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: '1.25rem' }}>
-            <span className="tag tag--seen"><Check /> Seen</span>
+            <span className="tag tag--seen"><IconCheck /> Seen</span>
             <span className="t-body" style={{ color: 'var(--muted)' }}>Read your resume and the job, in full.</span>
           </div>
 
@@ -122,7 +111,7 @@ export default function RejectionAutopsy() {
               <ul className="flex flex-col gap-2" style={{ marginTop: '0.75rem' }}>
                 {result.all_issues.map((issue, i) => (
                   <li key={i} className="flex gap-3 rounded-xl p-3" style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}>
-                    <span style={{ color: 'var(--clay)', marginTop: '0.15rem', flexShrink: 0 }}><XMark /></span>
+                    <span style={{ color: 'var(--clay)', marginTop: '0.15rem', flexShrink: 0 }}><IconMark /></span>
                     <p className="t-body" style={{ color: 'var(--muted)' }}>{issue}</p>
                   </li>
                 ))}
