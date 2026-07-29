@@ -1,4 +1,4 @@
-# 🌊 Roleflow
+#  Roleflow
 
 > Your AI-powered career companion — smarter job hunts, tailored resumes, and dream job roadmaps.
 
@@ -6,20 +6,20 @@ Roleflow is a full-stack AI web application that helps job seekers navigate thei
 
 ---
 
-## ✨ Features
+##  Features
 
-- **📄 Smart Resume Upload** — PDF parsing with instant AI analysis
-- **🎯 Job Matching** — AI matches your resume to real open positions
-- **🎤 Voice Interview Practice** — Practice answering with voice recording + AI feedback
-- **🔍 Rejection Autopsy** — Understand why you got rejected and how to fix it
-- **🚀 Dream Job Roadmap** — Get a personalized 6-month plan to your dream role
-- **🔐 Secure Authentication** — Google Sign-In + Email/Password via Firebase
-- **☁️ Cloud Storage** — Your resumes and history saved securely in Firestore
-- **🌗 Dark/Light Mode** — Beautiful Ocean Breeze theme in both modes
+- ** Smart Resume Upload** — PDF parsing with instant AI analysis
+- ** Job Matching** — AI matches your resume to real open positions
+- ** Voice Interview Practice** — Practice answering with voice recording + AI feedback
+- ** Rejection Autopsy** — Understand why you got rejected and how to fix it
+- ** Dream Job Roadmap** — Get a personalized 6-month plan to your dream role
+- ** Secure Authentication** — Google Sign-In + Email/Password via Firebase
+- ** Cloud Storage** — Your resumes and history saved securely in Firestore
+- ** Dark/Light Mode** — Beautiful Ocean Breeze theme in both modes
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 **Frontend:**
 - React 18 + Vite
@@ -37,7 +37,7 @@ Roleflow is a full-stack AI web application that helps job seekers navigate thei
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 - Node.js 18+
@@ -77,7 +77,7 @@ Then open `http://localhost:5173` in your browser!
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 roleflow/
 ├── backend/
 │   ├── main.py              # FastAPI app with all endpoints
@@ -94,13 +94,13 @@ roleflow/
 └── package.json
 ---
 
-## 🎨 Design
+##  Design
 
 Roleflow uses the **Ocean Breeze** color palette — inspired by professional platforms like LinkedIn and Duolingo. Fresh blues and cyans convey trust and clarity, while smooth entrance animations make the experience feel alive.
 
 ---
 
-## 🔐 Security
+ Security
 
 - API keys stored in `.env` files (gitignored)
 - Firebase service account keys never committed
@@ -109,19 +109,10 @@ Roleflow uses the **Ocean Breeze** color palette — inspired by professional pl
 
 ---
 
-## 🌟 Roadmap
-
-- [ ] Deploy to Vercel + Railway
-- [ ] Add resume tailoring per job
-- [ ] LinkedIn integration
-- [ ] Cover letter generator
-- [ ] Salary negotiation coach
 
 ---
 
-## 👤 Author
-
-Built with 💜 by **Prapti Patel**  
+## 
 GitHub: [@prapti-patel70](https://github.com/prapti-patel70)
 
 ---
