@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useTheme } from '../context/ThemeContext'
 import { getUserId } from '../userId'
+
+const UploadIcon = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 16V4M7 9l5-5 5 5" />
+    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+  </svg>
+)
+
 export default function Upload() {
-  const { isDark } = useTheme()
   const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
-
- const textMain = isDark ? '#F1F5F9' : '#0F172A'
-  const textSub = isDark ? '#94A3B8' : '#64748B'
-  const cardBg = isDark ? '#1E293B' : '#FFFFFF'
-  const cardBorder = isDark ? '#334155' : '#BAE6FD'
-  const boxBg = isDark ? '#1E293B' : '#FFFFFF'
 
   const handleFileChange = (e) => {
     const selected = e.target.files[0]
@@ -21,12 +21,12 @@ export default function Upload() {
       setFile(selected)
       setError('')
     } else {
-      setError('Please upload a PDF file only.')
+      setError('That’s not a PDF. Upload a PDF resume.')
     }
   }
 
   const handleUpload = async () => {
-    if (!file) return setError('Please select a file first.')
+    if (!file) return setError('Select your resume first.')
     setLoading(true)
     try {
       const formData = new FormData()
@@ -46,53 +46,51 @@ export default function Upload() {
       })
 
       navigate('/dashboard')
-    } catch (err) {
-      setError('Something went wrong. Make sure the backend is running.')
+    } catch {
+      setError('Couldn’t reach the server. Make sure the backend is running, then try again.')
     }
     setLoading(false)
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-16 animate-fade-in-up">
-      <h1 className="text-4xl font-bold mb-2 text-center animate-fade-in" style={{ color: textMain }}>
-        📄 Upload Your Resume
-      </h1>
-      <p className="text-center mb-10" style={{ color: textSub }}>
-        Upload your PDF resume and our AI will analyze it instantly.
-      </p>
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
 
-      <div
-        className="border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer hover-lift animate-fade-in-up delay-200"
-        style={{ borderColor: '#0EA5E9', backgroundColor: boxBg }}
+      <header>
+        <p className="t-mono" style={{ color: 'var(--muted)' }}>Start here</p>
+        <h1 className="t-hero" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>Upload your resume</h1>
+        <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1rem', maxWidth: '48ch' }}>
+          Upload your PDF and Roleflow reads it in full. Everything after this — matches, autopsy,
+          roadmap — is built around what it finds.
+        </p>
+      </header>
+
+      <button
+        type="button"
         onClick={() => document.getElementById('fileInput').click()}
+        className="w-full rounded-2xl transition-colors [background:var(--surface)] hover:[background:var(--surface-2)]"
+        style={{ marginTop: '2rem', border: '2px dashed var(--line)', padding: 'clamp(2rem, 8vw, 3rem)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}
       >
-        <div className="text-5xl mb-4">📂</div>
+        <span style={{ color: file ? 'var(--sage)' : 'var(--muted)' }}><UploadIcon /></span>
         {file ? (
-          <p className="font-semibold" style={{ color: '#5FBB8A' }}>{file.name}</p>
+          <span className="t-body" style={{ color: 'var(--sage)', fontWeight: 600, wordBreak: 'break-word' }}>{file.name}</span>
         ) : (
           <>
-            <p className="font-semibold text-lg" style={{ color: textMain }}>Click to select your resume</p>
-            <p className="text-sm mt-1" style={{ color: textSub }}>PDF files only</p>
+            <span className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>Click to select your resume</span>
+            <span className="t-mono" style={{ color: 'var(--muted)' }}>PDF only</span>
           </>
         )}
-        <input
-          id="fileInput"
-          type="file"
-          accept=".pdf"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-      </div>
+      </button>
+      <input id="fileInput" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
 
-      {error && <p className="text-center mt-4" style={{ color: '#E08B8B' }}>{error}</p>}
+      {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '1rem' }}>{error}</p>}
 
       <button
         onClick={handleUpload}
         disabled={!file || loading}
-        className="w-full mt-6 font-bold py-4 rounded-xl text-lg btn-glow disabled:opacity-50 animate-fade-in-up delay-300"
-        style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
+        className="btn btn-primary w-full sm:w-auto"
+        style={{ marginTop: '1.5rem' }}
       >
-        {loading ? 'Analyzing your resume...' : 'Analyze My Resume →'}
+        {loading ? 'Reading your resume…' : 'Upload resume'}
       </button>
     </div>
   )

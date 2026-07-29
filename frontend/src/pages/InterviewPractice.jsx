@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { useTheme } from '../context/ThemeContext'
 
 const QUESTION_BANK = {
   general: {
     label: 'General',
-    icon: '💬',
     questions: [
       "Tell me about yourself and your background.",
       "What are your career goals for the next 5 years?",
@@ -16,7 +14,6 @@ const QUESTION_BANK = {
   },
   behavioral: {
     label: 'Behavioral',
-    icon: '🧠',
     questions: [
       "Describe a challenging situation you faced and how you handled it.",
       "Tell me about a time you failed and what you learned.",
@@ -28,7 +25,6 @@ const QUESTION_BANK = {
   },
   technical: {
     label: 'Technical',
-    icon: '⚙️',
     questions: [
       "Walk me through a technical project you're proud of.",
       "How do you approach debugging a complex problem?",
@@ -39,7 +35,6 @@ const QUESTION_BANK = {
   },
   leadership: {
     label: 'Leadership',
-    icon: '🎯',
     questions: [
       "Describe a time you led a team through a difficult project.",
       "How do you motivate team members who are underperforming?",
@@ -50,8 +45,21 @@ const QUESTION_BANK = {
   },
 }
 
+const Mic = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M6 11a6 6 0 0 0 12 0M12 17v4" />
+  </svg>
+)
+const Check = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 6L9 17l-5-5" />
+  </svg>
+)
+
+const scoreCol = (s) => (s >= 8 ? 'var(--sage)' : s >= 6 ? 'var(--ember-ink)' : 'var(--clay)')
+
 export default function InterviewPractice() {
-  const { isDark } = useTheme()
   const [category, setCategory] = useState('general')
   const [currentQ, setCurrentQ] = useState(0)
   const [transcript, setTranscript] = useState('')
@@ -61,12 +69,6 @@ export default function InterviewPractice() {
   const [error, setError] = useState('')
   const [scores, setScores] = useState({})     // { "general-0": 8, "behavioral-2": 6, ... }
   const [attempts, setAttempts] = useState({}) // { "general-0": 3, ... }
-
-  const textMain = isDark ? '#F1F5F9' : '#0F172A'
-  const textSub = isDark ? '#94A3B8' : '#64748B'
-  const cardBg = isDark ? '#1E293B' : '#FFFFFF'
-  const cardBorder = isDark ? '#334155' : '#BAE6FD'
-  const innerBg = isDark ? '#0C1929' : '#F0F9FF'
 
   const questions = QUESTION_BANK[category].questions
   const questionKey = `${category}-${currentQ}`
@@ -84,7 +86,7 @@ export default function InterviewPractice() {
   const startRecording = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SpeechRecognition) {
-      toast.error('Voice recognition not supported. Try Chrome.')
+      toast.error('Voice recognition needs Chrome. Open this in Chrome to record.')
       return
     }
     const recognition = new SpeechRecognition()
@@ -94,24 +96,24 @@ export default function InterviewPractice() {
 
     recognition.onstart = () => {
       setRecording(true)
-      toast('Recording... Speak now!', { icon: '🎤' })
+      toast('Recording — speak now')
     }
     recognition.onend = () => setRecording(false)
     recognition.onresult = (e) => {
       const text = e.results[0][0].transcript
       setTranscript(text)
-      toast.success('Got your answer!')
+      toast.success('Got your answer')
     }
     recognition.onerror = () => {
       setRecording(false)
-      toast.error('Could not capture voice. Please try again.')
+      toast.error('Couldn’t capture your voice. Try again.')
     }
     recognition.start()
   }
 
   const handleGetFeedback = async () => {
-    if (!transcript.trim()) return setError('Please record your answer first.')
-    const loadingToast = toast.loading('Analyzing your answer...')
+    if (!transcript.trim()) return setError('Record your answer first.')
+    const loadingToast = toast.loading('Analyzing your answer…')
     setLoading(true)
     setError('')
     setFeedback(null)
@@ -132,17 +134,17 @@ export default function InterviewPractice() {
         const currentBest = scores[questionKey] || 0
         if (data.score > currentBest) {
           setScores({ ...scores, [questionKey]: data.score })
-          if (attemptCount > 0) toast.success(`🎉 New best score! ${data.score}/10`)
-          else toast.success('Feedback ready!', { id: loadingToast })
+          if (attemptCount > 0) toast.success(`New best score — ${data.score}/10`)
+          else toast.success('Feedback ready', { id: loadingToast })
         } else {
-          toast.success(`Feedback ready! Best: ${currentBest}/10`, { id: loadingToast })
+          toast.success(`Feedback ready — best ${currentBest}/10`, { id: loadingToast })
         }
       } else {
-        toast.success('Feedback ready!', { id: loadingToast })
+        toast.success('Feedback ready', { id: loadingToast })
       }
     } catch {
-      setError('Something went wrong. Make sure the backend is running.')
-      toast.error('Something went wrong. Please try again.', { id: loadingToast })
+      setError('Couldn’t reach the server. Make sure the backend is running, then try again.')
+      toast.error('Couldn’t reach the server — is the backend running?', { id: loadingToast })
     }
     setLoading(false)
   }
@@ -151,7 +153,7 @@ export default function InterviewPractice() {
     setTranscript('')
     setFeedback(null)
     setError('')
-    toast('Try again! Aim for a higher score 💪', { icon: '🔄' })
+    toast('Try again — beat your best score')
   }
 
   const nextQuestion = () => {
@@ -172,235 +174,173 @@ export default function InterviewPractice() {
   const totalQuestions = Object.values(QUESTION_BANK).reduce((sum, cat) => sum + cat.questions.length, 0)
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12 animate-fade-in-up">
-      <h1 className="text-4xl font-bold mb-2" style={{ color: textMain }}>🗣️ Interview Practice</h1>
-      <p className="mb-6" style={{ color: textSub }}>
-        Practice answering interview questions out loud. Retry any question to beat your best score!
-      </p>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
 
-      {/* Overall Progress */}
-      <div
-        className="rounded-xl border p-4 mb-6 flex items-center justify-between"
-        style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-      >
-        <div>
-          <p className="text-xs" style={{ color: textSub }}>Overall Progress</p>
-          <p className="text-lg font-bold" style={{ color: textMain }}>
-            {totalAnswered} / {totalQuestions} questions answered
-          </p>
+      <header>
+        <p className="t-mono" style={{ color: 'var(--muted)' }}>Heard, then scored</p>
+        <h1 className="t-hero" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>Interview practice</h1>
+        <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1rem', maxWidth: '54ch' }}>
+          Answer out loud, get feedback on what you actually said, and retry any question to beat your best score.
+        </p>
+      </header>
+
+      {/* Overall progress */}
+      <div className="card" style={{ padding: '1rem 1.25rem', marginTop: '1.5rem' }}>
+        <div className="flex items-center justify-between gap-3">
+          <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>Overall progress</p>
+          <p className="t-mono nums" style={{ color: 'var(--muted)' }}>{totalAnswered}/{totalQuestions}</p>
         </div>
-        <div className="text-4xl">🏆</div>
+        <div className="rounded-full" style={{ height: 6, background: 'var(--surface-2)', marginTop: '0.6rem', overflow: 'hidden' }}>
+          <div style={{ height: '100%', width: `${totalQuestions ? (totalAnswered / totalQuestions) * 100 : 0}%`, background: 'var(--sage)' }} />
+        </div>
       </div>
 
-      {/* Category Selector */}
-      <div className="flex gap-2 mb-6 flex-wrap">
-        {Object.entries(QUESTION_BANK).map(([key, cat]) => (
-          <button
-            key={key}
-            onClick={() => changeCategory(key)}
-            className="px-4 py-2 rounded-full font-semibold text-sm transition"
-            style={{
-              backgroundColor: category === key ? '#0EA5E9' : cardBg,
-              color: category === key ? '#FFFFFF' : textSub,
-              border: `1px solid ${category === key ? '#0EA5E9' : cardBorder}`,
-            }}
-          >
-            {cat.icon} {cat.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Question Progress Bars */}
-      <div className="flex gap-2 mb-6">
-        {questions.map((_, i) => (
-          <div
-            key={i}
-            className="h-2 flex-1 rounded-full transition cursor-pointer"
-            onClick={() => {
-              setCurrentQ(i)
-              setTranscript('')
-              setFeedback(null)
-            }}
-            style={{
-              backgroundColor: i === currentQ
-                ? '#0EA5E9'
-                : scores[`${category}-${i}`]
-                  ? '#10B981'
-                  : cardBorder,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Question Card */}
-      <div
-        className="rounded-xl border p-6 mb-6"
-        style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-      >
-        <div className="flex items-center justify-between mb-4">
-          <span
-            className="text-sm font-bold px-3 py-1 rounded-full"
-            style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-          >
-            Question {currentQ + 1} of {questions.length}
-          </span>
-          {bestScore && (
-            <span
-              className="text-sm font-bold px-3 py-1 rounded-full"
-              style={{ backgroundColor: '#10B981', color: '#FFFFFF' }}
+      {/* Category tabs */}
+      <div className="flex flex-wrap gap-2" style={{ marginTop: '1.5rem' }}>
+        {Object.entries(QUESTION_BANK).map(([key, cat]) => {
+          const active = category === key
+          return (
+            <button
+              key={key}
+              onClick={() => changeCategory(key)}
+              className="rounded-full"
+              style={{ minHeight: 44, padding: '0 1rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: active ? 'var(--surface-2)' : 'transparent', color: active ? 'var(--ink)' : 'var(--muted)', border: `1px solid ${active ? 'var(--anchor)' : 'var(--line)'}` }}
             >
-              🏆 Best: {bestScore}/10
-            </span>
-          )}
+              {cat.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Question progress segments */}
+      <div className="flex gap-2" style={{ marginTop: '1.5rem' }}>
+        {questions.map((_, i) => {
+          const isCurrent = i === currentQ
+          const isScored = !!scores[`${category}-${i}`]
+          return (
+            <button
+              key={i}
+              onClick={() => { setCurrentQ(i); setTranscript(''); setFeedback(null) }}
+              aria-label={`Go to question ${i + 1}`}
+              className="flex-1 flex items-center"
+              style={{ minHeight: 36, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            >
+              <span className="w-full rounded-full" style={{ height: 4, background: isCurrent ? 'var(--anchor)' : isScored ? 'var(--sage)' : 'var(--line)' }} />
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Question card */}
+      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.25rem' }}>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <span className="tag tag--muted nums">Question {currentQ + 1} / {questions.length}</span>
+          {bestScore && <span className="tag nums" style={{ color: 'var(--sage)', borderColor: 'var(--sage)' }}>Best {bestScore}/10</span>}
         </div>
-        <h2 className="text-xl font-semibold" style={{ color: textMain }}>
-          {questions[currentQ]}
-        </h2>
+        <h2 className="t-h3" style={{ marginTop: '1rem' }}>{questions[currentQ]}</h2>
         {attemptCount > 0 && (
-          <p className="text-xs mt-2" style={{ color: textSub }}>
-            Attempts: {attemptCount}
-          </p>
+          <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '0.5rem' }}>Attempts: <span className="nums">{attemptCount}</span></p>
         )}
       </div>
 
-      {/* Answer Card */}
-      <div
-        className="rounded-xl border p-6 mb-6"
-        style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-      >
-        <h3 className="font-bold mb-4" style={{ color: textMain }}>🎤 Your Answer</h3>
-
+      {/* Answer card */}
+      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }}>
+        <h3 className="t-mono" style={{ color: 'var(--muted)' }}>Your answer</h3>
         <button
           onClick={startRecording}
           disabled={recording}
-          className="w-full py-4 rounded-xl font-bold text-lg mb-4 transition"
-          style={{
-            backgroundColor: recording ? '#EF4444' : '#0EA5E9',
-            color: '#FFFFFF',
-          }}
+          className="btn w-full"
+          style={{ marginTop: '0.85rem', background: recording ? 'var(--clay)' : 'var(--ember)', color: '#fff' }}
         >
-          {recording ? '🔴 Recording... Speak now' : '🎤 Click to Start Speaking'}
+          {recording ? (
+            <><span className="animate-pulse" aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 999, background: '#fff' }} /> Recording — speak now</>
+          ) : (
+            <><Mic /> Start speaking</>
+          )}
         </button>
 
         {transcript && (
-          <div className="rounded-lg p-4" style={{ backgroundColor: innerBg }}>
-            <p className="text-sm font-semibold mb-1" style={{ color: textSub }}>Your answer:</p>
-            <p className="text-sm" style={{ color: textMain }}>{transcript}</p>
+          <div className="rounded-xl" style={{ background: 'var(--surface-2)', padding: '0.85rem', marginTop: '0.85rem' }}>
+            <p className="t-mono" style={{ color: 'var(--muted)' }}>Your answer</p>
+            <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.35rem', fontSize: '0.92rem' }}>{transcript}</p>
           </div>
         )}
 
-        {error && <p className="text-sm mt-2" style={{ color: '#E08B8B' }}>{error}</p>}
+        {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '0.6rem', fontSize: '0.9rem' }}>{error}</p>}
       </div>
 
-      {/* Get Feedback Button */}
+      {/* Get feedback */}
       {transcript && !feedback && (
-        <button
-          onClick={handleGetFeedback}
-          disabled={loading}
-          className="w-full font-bold py-4 rounded-xl text-lg transition hover:opacity-90 disabled:opacity-50 mb-6"
-          style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-        >
-          {loading ? '🧠 Analyzing your answer...' : '🧠 Get AI Feedback'}
+        <button onClick={handleGetFeedback} disabled={loading} className="btn btn-primary w-full" style={{ marginTop: '1.25rem' }}>
+          {loading ? 'Analyzing your answer…' : 'Get feedback'}
         </button>
       )}
 
-      {/* Feedback Card */}
+      {/* Feedback */}
       {feedback && (
-        <div
-          className="rounded-xl border p-6 mb-6"
-          style={{ backgroundColor: cardBg, borderColor: cardBorder }}
-        >
-          <h3 className="text-xl font-bold mb-4" style={{ color: textMain }}>📊 AI Feedback</h3>
+        <section className="card rise" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }} aria-live="polite">
+          <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: '1rem' }}>
+            <span className="tag tag--seen"><Check /> Heard</span>
+            <h3 className="t-h3">Feedback</h3>
+          </div>
 
           {feedback.score && (
-            <div className="flex items-center gap-4 mb-4">
-              <div
-                className="text-5xl font-bold"
-                style={{
-                  color: feedback.score >= 8 ? '#10B981' : feedback.score >= 6 ? '#F59E0B' : '#EF4444',
-                }}
-              >
-                {feedback.score}/10
+            <div className="flex items-center gap-4" style={{ marginBottom: '1.25rem' }}>
+              <div className="nums" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '2.75rem', lineHeight: 1, color: scoreCol(feedback.score) }}>
+                {feedback.score}<span style={{ fontSize: '1.1rem', color: 'var(--muted)' }}>/10</span>
               </div>
               <div className="flex-1">
-                <p className="font-semibold" style={{ color: textMain }}>{feedback.overall}</p>
+                <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>{feedback.overall}</p>
                 {bestScore && feedback.score < bestScore && (
-                  <p className="text-xs mt-1" style={{ color: textSub }}>
-                    Your best: {bestScore}/10 — try again to beat it!
-                  </p>
+                  <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '0.25rem' }}>Your best: {bestScore}/10 — try again to beat it.</p>
                 )}
               </div>
             </div>
           )}
 
           {feedback.strengths && (
-            <div className="mb-4">
-              <h4 className="font-bold mb-2" style={{ color: '#10B981' }}>✅ Strengths</h4>
-              {feedback.strengths.map((s, i) => (
-                <div
-                  key={i}
-                  className="flex gap-2 p-2 rounded-lg mb-1"
-                  style={{ backgroundColor: innerBg }}
-                >
-                  <span style={{ color: '#10B981' }}>+</span>
-                  <p className="text-sm" style={{ color: textMain }}>{s}</p>
-                </div>
-              ))}
+            <div style={{ marginBottom: '1.25rem' }}>
+              <p className="t-mono" style={{ color: 'var(--sage)' }}>Strengths</p>
+              <div className="flex flex-col gap-1" style={{ marginTop: '0.5rem' }}>
+                {feedback.strengths.map((s, i) => (
+                  <div key={i} className="flex gap-2 rounded-lg" style={{ background: 'var(--surface-2)', padding: '0.5rem 0.7rem' }}>
+                    <span style={{ color: 'var(--sage)', fontWeight: 700 }}>+</span>
+                    <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{s}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           {feedback.improvements && (
-            <div className="mb-4">
-              <h4 className="font-bold mb-2" style={{ color: '#F59E0B' }}>💡 Improvements</h4>
-              {feedback.improvements.map((imp, i) => (
-                <div
-                  key={i}
-                  className="flex gap-2 p-2 rounded-lg mb-1"
-                  style={{ backgroundColor: innerBg }}
-                >
-                  <span style={{ color: '#F59E0B' }}>→</span>
-                  <p className="text-sm" style={{ color: textMain }}>{imp}</p>
-                </div>
-              ))}
+            <div style={{ marginBottom: '1.25rem' }}>
+              <p className="t-mono" style={{ color: 'var(--ember-ink)' }}>Improvements</p>
+              <div className="flex flex-col gap-1" style={{ marginTop: '0.5rem' }}>
+                {feedback.improvements.map((imp, i) => (
+                  <div key={i} className="flex gap-2 rounded-lg" style={{ background: 'var(--surface-2)', padding: '0.5rem 0.7rem' }}>
+                    <span style={{ color: 'var(--ember-ink)', fontWeight: 700 }}>→</span>
+                    <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{imp}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
           {feedback.better_answer && (
-            <div
-              className="rounded-lg p-4"
-              style={{ backgroundColor: innerBg, border: '1px solid #0EA5E9' }}
-            >
-              <h4 className="font-bold mb-2" style={{ color: '#0EA5E9' }}>💬 Suggested Better Answer</h4>
-              <p className="text-sm" style={{ color: textMain }}>{feedback.better_answer}</p>
+            <div className="rounded-xl" style={{ padding: '0.85rem', border: '1px solid var(--anchor)', background: 'color-mix(in srgb, var(--anchor) 8%, var(--surface))' }}>
+              <p className="t-mono" style={{ color: 'var(--anchor)' }}>Suggested better answer</p>
+              <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.35rem', fontSize: '0.9rem' }}>{feedback.better_answer}</p>
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      {/* Action Buttons */}
+      {/* Actions */}
       {feedback && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <button
-            onClick={retryQuestion}
-            className="font-bold py-4 rounded-xl transition hover:opacity-90"
-            style={{ backgroundColor: '#F59E0B', color: '#FFFFFF' }}
-          >
-            🔄 Retry
-          </button>
-          <button
-            onClick={prevQuestion}
-            className="font-bold py-4 rounded-xl transition hover:opacity-90"
-            style={{ backgroundColor: cardBg, color: textMain, border: `1px solid ${cardBorder}` }}
-          >
-            ← Previous
-          </button>
-          <button
-            onClick={nextQuestion}
-            className="font-bold py-4 rounded-xl transition hover:opacity-90"
-            style={{ backgroundColor: '#0EA5E9', color: '#FFFFFF' }}
-          >
-            Next →
-          </button>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" style={{ marginTop: '1.25rem' }}>
+          <button onClick={retryQuestion} className="btn btn-ghost">Retry</button>
+          <button onClick={prevQuestion} className="btn btn-ghost">Previous</button>
+          <button onClick={nextQuestion} className="btn btn-primary">Next</button>
         </div>
       )}
     </div>

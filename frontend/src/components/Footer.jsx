@@ -1,54 +1,76 @@
 import { Link } from 'react-router-dom'
-import { useTheme } from '../context/ThemeContext'
+
+const Mark = () => (
+  <svg width="15" height="22" viewBox="0 0 16 24" fill="none" aria-hidden="true">
+    <line x1="4" y1="2" x2="4" y2="22" stroke="var(--line)" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="4" cy="12" r="4" fill="var(--ember)" />
+  </svg>
+)
+
+const FEATURES = [
+  { to: '/upload', label: 'Upload resume' },
+  { to: '/jobs', label: 'Job matches' },
+  { to: '/interview', label: 'Interview' },
+  { to: '/rejection', label: 'Rejection autopsy' },
+  { to: '/dreamjob', label: 'Dream job' },
+]
+const COMPANY = ['About', 'Contact', 'Privacy', 'Terms']
+
+const linkClass = 'inline-flex items-center transition-colors [color:var(--muted)] hover:[color:var(--ink)]'
+const linkStyle = { minHeight: 44 }
 
 export default function Footer() {
-  const { isDark } = useTheme()
-
-  const bg = isDark ? '#0C1929' : '#F0F9FF'
-  const border = isDark ? '#334155' : '#BAE6FD'
-  const textMain = isDark ? '#F1F5F9' : '#0F172A'
-  const textSub = isDark ? '#94A3B8' : '#64748B'
-
   return (
-    <footer style={{ backgroundColor: bg, borderTop: `1px solid ${border}` }} className="mt-20">
-      <div className="max-w-6xl mx-auto px-6 py-12 animate-fade-in-up">
+    <footer style={{ borderTop: '1px solid var(--line)', background: 'var(--paper)' }} className="mt-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+        <div className="grid gap-8 sm:gap-10 grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
 
-          <div className="md:col-span-2">
-            <Link to="/" style={{ color: '#0EA5E9' }} className="text-xl font-bold">
+          {/* Brand */}
+          <div className="sm:col-span-2">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2"
+              style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.35rem', letterSpacing: '-0.01em', color: 'var(--ink)' }}
+            >
+              <Mark />
               Roleflow
             </Link>
-            <p style={{ color: textSub }} className="mt-3 text-sm max-w-xs leading-relaxed">
-              Your AI career companion — smarter job hunts, tailored resumes, and dream job roadmaps.
+            <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.75rem', maxWidth: '34ch' }}>
+              An AI career companion that reads your resume, explains your rejections, and helps you
+              find the roles that fit.
             </p>
           </div>
 
-          <div>
-            <h4 style={{ color: textMain }} className="font-bold text-sm mb-3 uppercase tracking-wide">Features</h4>
-            <ul className="space-y-2 text-sm">
-              <li><Link to="/upload" style={{ color: textSub }}>Upload Resume</Link></li>
-              <li><Link to="/jobs" style={{ color: textSub }}>Job Matches</Link></li>
-              <li><Link to="/interview" style={{ color: textSub }}>Interview</Link></li>
-              <li><Link to="/dreamjob" style={{ color: textSub }}>Dream Job</Link></li>
+          {/* Features */}
+          <nav aria-label="Features">
+            <h4 className="t-mono" style={{ color: 'var(--muted)', marginBottom: '0.5rem' }}>Features</h4>
+            <ul>
+              {FEATURES.map((f) => (
+                <li key={f.to}>
+                  <Link to={f.to} className={linkClass} style={linkStyle}>{f.label}</Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h4 style={{ color: textMain }} className="font-bold text-sm mb-3 uppercase tracking-wide">Company</h4>
-            <ul className="space-y-2 text-sm">
-              <li><a href="#" style={{ color: textSub }}>About</a></li>
-              <li><a href="#" style={{ color: textSub }}>Contact</a></li>
-              <li><a href="#" style={{ color: textSub }}>Privacy</a></li>
-              <li><a href="#" style={{ color: textSub }}>Terms</a></li>
+          {/* Company */}
+          <nav aria-label="Company">
+            <h4 className="t-mono" style={{ color: 'var(--muted)', marginBottom: '0.5rem' }}>Company</h4>
+            <ul>
+              {COMPANY.map((c) => (
+                <li key={c}>
+                  <a href="#" className={linkClass} style={linkStyle}>{c}</a>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
         </div>
 
-        <div style={{ borderTop: `1px solid ${border}` }} className="pt-6 text-center">
-          <p style={{ color: textSub }} className="text-xs">
-            © 2026 Roleflow · Powered by Groq AI
+        <div style={{ borderTop: '1px solid var(--line)', marginTop: '2.5rem', paddingTop: '1.5rem' }}>
+          <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>
+            © 2026 Roleflow — built by Prapti Patel
           </p>
         </div>
 
