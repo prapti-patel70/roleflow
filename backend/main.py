@@ -16,9 +16,15 @@ load_dotenv()
 
 app = FastAPI(title="Roleflow API")
 
+# Allowed origins come from the ALLOWED_ORIGINS env var (comma-separated) in
+# production, falling back to the local Vite dev server for local development.
+DEFAULT_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+_origins_env = os.getenv("ALLOWED_ORIGINS", "")
+allowed_origins = [o.strip() for o in _origins_env.split(",") if o.strip()] or DEFAULT_ORIGINS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -28,13 +34,26 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 MODEL = "llama-3.3-70b-versatile"
 
 # ── Firebase Firestore (REST API, no grpc) ──────────────────────────────────
-with open("firebase-key.json") as f:
-    firebase_creds = json_lib.load(f)
+# Credentials come from the FIREBASE_CREDENTIALS env var (the raw service-account
+# JSON) in production, falling back to the gitignored firebase-key.json locally.
+_firebase_creds_env = os.getenv("FIREBASE_CREDENTIALS", "").strip()
+
+if _firebase_creds_env:
+    firebase_creds = json_lib.loads(_firebase_creds_env)
+elif os.path.exists("firebase-key.json"):
+    with open("firebase-key.json") as f:
+        firebase_creds = json_lib.load(f)
+else:
+    raise RuntimeError(
+        "No Firebase credentials found. Set the FIREBASE_CREDENTIALS environment "
+        "variable to the contents of the service-account JSON key, or place "
+        "firebase-key.json in the backend directory for local development."
+    )
 
 FIRESTORE_PROJECT_ID = firebase_creds["project_id"]
 
-firestore_credentials = service_account.Credentials.from_service_account_file(
-    "firebase-key.json",
+firestore_credentials = service_account.Credentials.from_service_account_info(
+    firebase_creds,
     scopes=["https://www.googleapis.com/auth/datastore"]
 )
 
