@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { API_URL } from '../api'
 import { getUserId } from '../userId'
 import { IconArrow } from '../components/icons'
 
@@ -19,7 +20,7 @@ export default function Dashboard() {
 
       if (!text) {
         try {
-          const res = await fetch('http://127.0.0.1:8000/get-history', {
+          const res = await fetch(`${API_URL}/get-history`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ user_id: getUserId() }),

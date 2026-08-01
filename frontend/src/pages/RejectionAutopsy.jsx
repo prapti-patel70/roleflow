@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { API_URL } from '../api'
 import { IconCheck, IconMark } from '../components/icons'
 
 export default function RejectionAutopsy() {
@@ -19,7 +20,7 @@ export default function RejectionAutopsy() {
     setError('')
     setResult(null)
     try {
-      const res = await fetch('http://127.0.0.1:8000/rejection-autopsy', {
+      const res = await fetch(`${API_URL}/rejection-autopsy`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ job_desc: jobDesc, resume_text: resumeText }),

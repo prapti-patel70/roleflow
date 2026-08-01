@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { API_URL } from '../api'
 import { IconArrow, IconCheck, IconMic } from '../components/icons'
 
 const QUESTION_BANK = {
@@ -107,7 +108,7 @@ export default function InterviewPractice() {
     setError('')
     setFeedback(null)
     try {
-      const res = await fetch('http://127.0.0.1:8000/interview-feedback', {
+      const res = await fetch(`${API_URL}/interview-feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: questions[currentQ], answer: transcript }),

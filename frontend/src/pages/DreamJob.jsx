@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { API_URL } from '../api'
 import { IconCheck } from '../components/icons'
 
 const monthAccents = ['var(--anchor)', 'var(--ember)', 'var(--sage)']
@@ -20,7 +21,7 @@ export default function DreamJob() {
     setError('')
     setResult(null)
     try {
-      const res = await fetch('http://127.0.0.1:8000/dream-job', {
+      const res = await fetch(`${API_URL}/dream-job`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dream_job: dreamJob, resume_text: resumeText }),

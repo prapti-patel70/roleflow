@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_URL } from '../api'
 import { getUserId } from '../userId'
 import { IconUpload } from '../components/icons'
 
@@ -25,7 +26,7 @@ export default function Upload() {
     try {
       const formData = new FormData()
       formData.append('file', file)
-      const res = await fetch('http://127.0.0.1:8000/upload-resume', {
+      const res = await fetch(`${API_URL}/upload-resume`, {
         method: 'POST',
         body: formData,
       })
@@ -33,7 +34,7 @@ export default function Upload() {
       localStorage.setItem('resumeText', data.resume_text)
 
       // Save to Firebase
-      await fetch('http://127.0.0.1:8000/save-resume', {
+      await fetch(`${API_URL}/save-resume`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: getUserId(), resume_text: data.resume_text }),

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
+import { API_URL } from '../api'
 import { IconArrow, IconCheck, IconHeart } from '../components/icons'
 
 export default function JobMatches() {
@@ -30,7 +31,7 @@ export default function JobMatches() {
     setLoading(true)
     setError('')
     try {
-      const res = await fetch('http://127.0.0.1:8000/match-jobs', {
+      const res = await fetch(`${API_URL}/match-jobs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ resume_text: resumeText }),
