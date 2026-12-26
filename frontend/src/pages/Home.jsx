@@ -1,17 +1,29 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IconArrow, IconCheck } from '../components/icons'
+import PaperStack from '../components/PaperStack'
 
-// Illustrative applications for the hero "Seen" card — role/company-type, not
-// named companies, so nothing implies a specific employer ghosts people.
+// Set to false to bring back the original "Your applications" card.
+const USE_PAPER_STACK = true
+
 const APPS = [
   { role: 'Backend intern · fintech', days: 21 },
   { role: 'New-grad SWE · SaaS', days: 14 },
   { role: 'SDE I · product company', days: 9 },
 ]
 
-// Five real features as stages down the thread. Rejection autopsy (03) sits at
-// the centre and gets the dominant treatment — not a tile in a grid.
+const PERKS = [
+  { t: 'Real feedback', d: 'Not just guesswork' },
+  { t: 'Stronger applications', d: 'Guided by what matters' },
+  { t: 'A brighter next step', d: 'Move forward with confidence' },
+]
+
+const BEATS = [
+  { n: '01', t: 'The silence', d: 'Applications go out. No replies.' },
+  { n: '02', t: 'The understanding', d: 'Get clear, personalized feedback.' },
+  { n: '03', t: 'A stronger answer', d: 'Make your next application count.' },
+]
+
 const STAGES = [
   { n: '01', to: '/upload', title: 'Upload your resume', desc: 'Start here. Everything after this is about you — not a keyword filter.', cue: 'Read in full' },
   { n: '02', to: '/jobs', title: 'See which roles actually fit', desc: 'Real open positions, scored against your resume, with the reason behind every score.', cue: 'Matched, not guessed' },
@@ -20,12 +32,8 @@ const STAGES = [
   { n: '05', to: '/dreamjob', title: 'Plan the path to your dream role', desc: 'A six-month roadmap from where you are now to the job you actually want.', cue: 'Where you are, to there' },
 ]
 
-// The entrance cascade is a first-impression device: it plays on a fresh page
-// load and stays quiet when you navigate back to Home later in the session.
-// We anchor to when this module first evaluated rather than keeping a "has
-// played" flag, because StrictMode's dev-only unmount/remount would consume
-// that flag before the animation was ever seen. A remount lands microseconds
-// after load; a genuine navigation back lands far outside the window.
+// The entrance cascade plays on a fresh page load and stays quiet when you
+// navigate back to Home later in the session (see original comment: StrictMode-safe).
 const loadedAt = performance.now()
 const ENTRANCE_WINDOW_MS = 1500
 
@@ -34,11 +42,41 @@ const SOON = [
   { title: 'Career DNA profile', desc: 'The kind of work you fit, matched to roles that suit how you work.' },
 ]
 
+// The original hero card, kept so it can be switched back on.
+function SeenCard({ enter }) {
+  return (
+    <div className={`card ${enter('rise d3')}`} style={{ padding: '1.25rem' }}>
+      <p className="t-mono" style={{ color: 'var(--muted)', marginBottom: '0.5rem' }}>Your applications</p>
+      <ul>
+        {APPS.map((a, i) => (
+          <li
+            key={a.role}
+            className="flex items-center justify-between gap-3"
+            style={{ padding: '0.85rem 0', borderTop: i ? '1px solid var(--line)' : 'none' }}
+          >
+            <span style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>{a.role}</span>
+            <span className="flex items-center gap-2 shrink-0">
+              <span className="t-mono nums" style={{ color: 'var(--muted)', textTransform: 'none', letterSpacing: 0 }}>{a.days}d</span>
+              <span className="tag tag--muted">No reply</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div style={{ marginTop: '0.25rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
+        <div className="flex items-center justify-between gap-3">
+          <span style={{ color: 'var(--ink)', fontWeight: 600 }}>Roleflow</span>
+          <span className="tag tag--seen"><IconCheck /> Seen</span>
+        </div>
+        <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.95rem', marginTop: '0.5rem' }}>
+          Read your resume in full — here's what the silence meant.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default function Home() {
-  // Decided once at mount, so a re-render can never restart the cascade.
   const [entering] = useState(() => performance.now() - loadedAt < ENTRANCE_WINDOW_MS)
-  // Emits the animation classes only on that first load; otherwise the element
-  // simply renders in its resting state with no animation attached at all.
   const enter = (classes) => (entering ? classes : '')
 
   return (
@@ -48,7 +86,8 @@ export default function Home() {
       <section className="grid gap-10 md:grid-cols-2 md:items-center">
         <div>
           <h1 className={`t-hero ${enter('rise')}`}>
-            You applied to dozens of roles.<br />Nobody wrote back.
+            You applied to dozens of roles.<br />
+            <span style={{ color: 'var(--ember-ink)' }}>Nobody wrote back.</span>
           </h1>
           <p className={`t-body ${enter('rise d1')}`} style={{ color: 'var(--muted)', marginTop: '1.25rem', maxWidth: '46ch' }}>
             The silence is the hard part — no reason, no feedback, no idea if anyone read your name.
@@ -57,7 +96,6 @@ export default function Home() {
           <div className={`${enter('rise d2')} flex flex-col sm:flex-row gap-3`} style={{ marginTop: '2rem' }}>
             <Link to="/upload" className="btn btn-primary btn-cta w-full sm:w-auto">
               Upload resume
-              {/* Two arrows: one leaves right, its twin arrives from the left. */}
               <span className="btn-cta__arrow" aria-hidden="true">
                 <IconArrow />
                 <IconArrow />
@@ -65,36 +103,42 @@ export default function Home() {
             </Link>
             <a href="#flow" className="btn btn-ghost w-full sm:w-auto">See how it works</a>
           </div>
-        </div>
 
-        {/* The "Seen" signature card */}
-        <div className={`card ${enter('rise d3')}`} style={{ padding: '1.25rem' }}>
-          <p className="t-mono" style={{ color: 'var(--muted)', marginBottom: '0.5rem' }}>Your applications</p>
-          <ul>
-            {APPS.map((a, i) => (
-              <li
-                key={a.role}
-                className="flex items-center justify-between gap-3"
-                style={{ padding: '0.85rem 0', borderTop: i ? '1px solid var(--line)' : 'none' }}
-              >
-                <span style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>{a.role}</span>
-                <span className="flex items-center gap-2 shrink-0">
-                  <span className="t-mono nums" style={{ color: 'var(--muted)', textTransform: 'none', letterSpacing: 0 }}>{a.days}d</span>
-                  <span className="tag tag--muted">No reply</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div style={{ marginTop: '0.25rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
-            <div className="flex items-center justify-between gap-3">
-              <span style={{ color: 'var(--ink)', fontWeight: 600 }}>Roleflow</span>
-              <span className="tag tag--seen"><IconCheck /> Seen</span>
-            </div>
-            <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.95rem', marginTop: '0.5rem' }}>
-              Read your resume in full — here's what the silence meant.
-            </p>
+          {/* Glass perks bar */}
+          <div className={`glass ${enter('rise d3')}`} style={{ marginTop: '2rem', padding: '0.9rem 1.1rem', borderRadius: '16px' }}>
+            <ul className="grid gap-3 sm:grid-cols-3">
+              {PERKS.map((p) => (
+                <li key={p.t} className="flex items-start gap-2">
+                  <span style={{ color: 'var(--ember-ink)', marginTop: '2px' }}><IconCheck /></span>
+                  <span>
+                    <b className="block" style={{ fontSize: '0.8rem' }}>{p.t}</b>
+                    <span style={{ color: 'var(--muted)', fontSize: '0.72rem' }}>{p.d}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+
+        {/* Hero visual: lit desk with tilted resume sheets and the SEEN stamp */}
+        {USE_PAPER_STACK ? (
+          <div className={enter('rise d3')}>
+            <PaperStack />
+          </div>
+        ) : (
+          <SeenCard enter={enter} />
+        )}
+
+        {/* Glass 3-step strip */}
+        <ol className={`md:col-span-2 grid gap-3 sm:grid-cols-3 ${enter('rise d4')}`}>
+          {BEATS.map((b) => (
+            <li key={b.n} className="glass" style={{ padding: '1rem 1.1rem', borderRadius: '14px' }}>
+              <span className="t-mono nums" style={{ color: 'var(--ember-ink)' }}>{b.n}</span>
+              <b className="t-mono block" style={{ marginTop: '0.35rem', color: 'var(--ink)' }}>{b.t}</b>
+              <span style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{b.d}</span>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* The flow — five real features as stages down the thread */}

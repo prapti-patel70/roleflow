@@ -1,23 +1,46 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { API_URL } from '../api'
 import { getUserId } from '../userId'
-import { IconUpload } from '../components/icons'
+import { IconUpload, IconArrow } from '../components/icons'
+import PageHero from '../components/PageHero'
+
+const PERKS = [
+  { t: 'PDF resume', d: 'Drop it or browse' },
+  { t: 'Read in full', d: 'Every line, every skill' },
+  { t: 'About a minute', d: 'Then matches and autopsy' },
+]
+
+const READS = [
+  ['Skills', 0.9],
+  ['Experience', 0.75],
+  ['Education', 0.6],
+]
 
 export default function Upload() {
   const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [over, setOver] = useState(false)
+  const inputRef = useRef(null)
   const navigate = useNavigate()
 
-  const handleFileChange = (e) => {
-    const selected = e.target.files[0]
+  const pickFile = (selected) => {
     if (selected && selected.type === 'application/pdf') {
       setFile(selected)
       setError('')
     } else {
       setError('That’s not a PDF. Upload a PDF resume.')
     }
+  }
+
+  const handleFileChange = (e) => pickFile(e.target.files[0])
+
+  const handleDrop = (e) => {
+    e.preventDefault()
+    setOver(false)
+    if (loading) return
+    pickFile(e.dataTransfer.files[0])
   }
 
   const handleUpload = async () => {
@@ -47,46 +70,79 @@ export default function Upload() {
     setLoading(false)
   }
 
+  const onMain = () => (file ? handleUpload() : inputRef.current?.click())
+
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-
-      <header>
-        <p className="t-mono" style={{ color: 'var(--muted)' }}>Start here</p>
-        <h1 className="t-hero" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>Upload your resume</h1>
-        <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1rem', maxWidth: '48ch' }}>
-          Upload your PDF and Roleflow reads it in full. Everything after this — matches, autopsy,
-          roadmap — is built around what it finds.
-        </p>
-      </header>
-
-      <button
-        type="button"
-        onClick={() => document.getElementById('fileInput').click()}
-        className="w-full rounded-2xl transition-colors [background:var(--surface)] hover:[background:var(--surface-2)]"
-        style={{ marginTop: '2rem', border: '2px dashed var(--line)', padding: 'clamp(2rem, 8vw, 3rem)', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}
-      >
-        <span style={{ color: file ? 'var(--sage)' : 'var(--muted)' }}><IconUpload /></span>
-        {file ? (
-          <span className="t-body" style={{ color: 'var(--sage)', fontWeight: 600, wordBreak: 'break-word' }}>{file.name}</span>
-        ) : (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <PageHero
+        eyebrow="Upload resume"
+        title={<>Your next role starts with a <span className="hl">stronger resume.</span></>}
+        sub="Drop your PDF and Roleflow reads it in full — line by line, skill by skill. Everything after this is built around what it finds."
+        perks={PERKS}
+        side="FROM RESUME TO READY"
+        actions={
           <>
-            <span className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>Click to select your resume</span>
-            <span className="t-mono" style={{ color: 'var(--muted)' }}>PDF only</span>
+            <button onClick={onMain} disabled={loading} className="btn btn-primary btn-cta">
+              {loading ? 'Reading your resume…' : file ? 'Upload resume' : 'Choose your resume'}
+              <span className="btn-cta__arrow" aria-hidden="true">
+                <IconArrow />
+                <IconArrow />
+              </span>
+            </button>
+            {file && !loading && (
+              <button onClick={() => inputRef.current?.click()} className="btn btn-ghost">Change file</button>
+            )}
           </>
-        )}
-      </button>
-      <input id="fileInput" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
-
-      {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '1rem' }}>{error}</p>}
-
-      <button
-        onClick={handleUpload}
-        disabled={!file || loading}
-        className="btn btn-primary w-full sm:w-auto"
-        style={{ marginTop: '1.5rem' }}
+        }
       >
-        {loading ? 'Reading your resume…' : 'Upload resume'}
-      </button>
+        <div className="up-visual">
+          <div className="up-back" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+            onDragLeave={() => setOver(false)}
+            onDrop={handleDrop}
+            disabled={loading}
+            aria-label="Select your resume PDF"
+            className={`drop-sheet ${over ? 'drop-sheet--over' : ''} ${file ? 'drop-sheet--has' : ''}`}
+          >
+            {loading && <span className="scan-line" aria-hidden="true" />}
+            <span className="drop-badge" style={file ? { color: 'var(--sage)', borderColor: 'var(--sage)' } : undefined}>
+              <IconUpload />
+            </span>
+            <span className="drop-title block" style={{ marginTop: '0.9rem' }}>
+              {file ? (loading ? 'Reading your resume…' : 'Ready to read') : <>Drag &amp; drop your resume<br />or browse files</>}
+            </span>
+            <span className="drop-sub block" style={{ marginTop: '0.4rem' }}>PDF only</span>
+            {file && (
+              <span className="drop-row">
+                <span className="drop-file">{file.name}</span>
+                <span className="drop-status">{loading ? 'Reading' : 'Ready'}</span>
+              </span>
+            )}
+          </button>
+
+          <div className="glass up-card">
+            <b>What Roleflow reads</b>
+            {READS.map(([name, v]) => (
+              <div key={name} className="up-row">
+                <span>
+                  <em style={{ fontStyle: 'normal' }}>{name}</em>
+                  <em style={{ fontStyle: 'normal' }}>{loading ? 'Reading' : file ? 'Ready' : 'Waiting'}</em>
+                </span>
+                <div className="up-bar">
+                  <i style={{ width: loading ? `${v * 100}%` : file ? '30%' : '8%' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </PageHero>
+
+      <input ref={inputRef} id="fileInput" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
+      {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '1.25rem' }}>{error}</p>}
     </div>
   )
 }

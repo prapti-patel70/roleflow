@@ -15,12 +15,18 @@ export default function Profile() {
   // If not logged in
   if (!user) {
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <h1 className="t-hero" style={{ fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>Log in first</h1>
-        <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1rem', maxWidth: '46ch' }}>
-          You need to be logged in to see your profile.
-        </p>
-        <button onClick={() => navigate('/login')} className="btn btn-primary w-full sm:w-auto" style={{ marginTop: '1.5rem' }}>Log in</button>
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 sm:py-20 pf-wrap">
+        <div className="glass rise" style={{ padding: 'clamp(1.5rem, 5vw, 2.25rem)', borderRadius: 20 }}>
+          <p className="t-mono" style={{ color: 'var(--ember-ink)' }}>Your profile</p>
+          <h1 className="t-hero" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>Log in first</h1>
+          <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1rem', maxWidth: '46ch' }}>
+            You need to be logged in to see your profile.
+          </p>
+          <button onClick={() => navigate('/login')} className="btn btn-primary btn-cta w-full sm:w-auto" style={{ marginTop: '1.5rem' }}>
+            Log in
+            <span className="btn-cta__arrow" aria-hidden="true"><IconArrow /><IconArrow /></span>
+          </button>
+        </div>
       </div>
     )
   }
@@ -82,36 +88,36 @@ export default function Profile() {
     { label: 'User ID', value: `${userId.slice(0, 20)}…`, mono: true },
   ]
 
+  const panel = { padding: 'clamp(1.25rem, 4vw, 1.5rem)', borderRadius: 20 }
+
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16 pf-wrap">
 
       {/* Header — identity */}
-      <div className="card flex items-center gap-4" style={{ padding: 'clamp(1.25rem, 4vw, 1.75rem)' }}>
+      <div className="glass flex items-center gap-4 rise" style={{ ...panel, padding: 'clamp(1.25rem, 4vw, 1.75rem)' }}>
         {user.photoURL ? (
-          <img src={user.photoURL} alt="" className="rounded-full shrink-0" style={{ width: 72, height: 72, border: '2px solid var(--ember)' }} />
+          <img src={user.photoURL} alt="" className="pf-avatar" />
         ) : (
-          <div className="rounded-full shrink-0 flex items-center justify-center" style={{ width: 72, height: 72, background: 'var(--ember)', color: '#fff', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.75rem' }}>
-            {displayName.charAt(0).toUpperCase()}
-          </div>
+          <div className="pf-initial" aria-hidden="true">{displayName.charAt(0).toUpperCase()}</div>
         )}
         <div className="min-w-0">
           <h1 className="t-h2" style={{ overflowWrap: 'anywhere' }}>{displayName}</h1>
           <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.9rem', overflowWrap: 'anywhere' }}>{user.email}</p>
-          <p className="t-mono" style={{ color: 'var(--muted)', marginTop: '0.35rem' }}>Member since {memberSince}</p>
+          <p className="t-mono" style={{ color: 'var(--ember-ink)', marginTop: '0.35rem' }}>Member since {memberSince}</p>
         </div>
       </div>
 
       {/* Acknowledgment */}
-      <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1.25rem', maxWidth: '54ch' }}>
+      <p className="t-body rise d1" style={{ color: 'var(--muted)', marginTop: '1.25rem', maxWidth: '54ch' }}>
         You've started breaking the silence. Here's where you are — and the next move.
       </p>
 
       {/* Progress — honest signals, framed as her journey */}
-      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.25rem' }}>
+      <div className="glass rise d2" style={{ ...panel, marginTop: '1.25rem' }}>
         <h2 className="t-mono" style={{ color: 'var(--muted)' }}>Your progress</h2>
 
         {/* Resume */}
-        <div className="flex items-center justify-between gap-3" style={{ marginTop: '1rem' }}>
+        <div className="pf-row" style={{ marginTop: '1rem' }}>
           <div className="min-w-0">
             <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>Resume</p>
             <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{hasResume ? 'Roleflow has read it in full.' : 'Not uploaded yet.'}</p>
@@ -122,35 +128,31 @@ export default function Profile() {
         </div>
 
         {/* Roles watching */}
-        <div className="flex items-center justify-between gap-3" style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--line)' }}>
+        <div className="pf-row" style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--glass-line)' }}>
           <div className="min-w-0">
             <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>Roles you're watching</p>
             <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{savedJobs.length === 0 ? 'None saved yet.' : 'Saved from your matches.'}</p>
           </div>
-          <span className="nums shrink-0" style={{ color: savedJobs.length ? 'var(--sage)' : 'var(--muted)', fontWeight: 700, fontSize: '1.75rem', lineHeight: 1 }}>{savedJobs.length}</span>
+          <span className="nums shrink-0" style={{ fontFamily: 'var(--font-display)', color: savedJobs.length ? 'var(--sage)' : 'var(--muted)', fontWeight: 600, fontSize: '2rem', lineHeight: 1 }}>{savedJobs.length}</span>
         </div>
 
         {/* Next step */}
-        <Link
-          to={nextStep.to}
-          className="card-link group flex items-center justify-between gap-3"
-          style={{ marginTop: '1.25rem', padding: '1rem', border: '1px solid var(--line)', borderRadius: 12 }}
-        >
+        <Link to={nextStep.to} className="pf-next group">
           <div className="min-w-0">
             <p className="t-mono" style={{ color: 'var(--ember-ink)' }}>Next step</p>
             <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600, marginTop: '0.15rem' }}>{nextStep.label}</p>
             <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{nextStep.hint}</p>
           </div>
-          <span className="shrink-0 arrow-nudge" style={{ color: 'var(--muted)' }}><IconArrow /></span>
+          <span className="shrink-0 arrow-nudge" style={{ color: 'var(--ember-ink)' }}><IconArrow /></span>
         </Link>
       </div>
 
       {/* Account info */}
-      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }}>
+      <div className="glass rise d3" style={{ ...panel, marginTop: '1.5rem' }}>
         <h2 className="t-mono" style={{ color: 'var(--muted)' }}>Account</h2>
         <div style={{ marginTop: '0.5rem' }}>
           {infoRows.map((row, i) => (
-            <div key={row.label} className="flex justify-between items-center gap-3" style={{ padding: '0.85rem 0', borderTop: i ? '1px solid var(--line)' : 'none' }}>
+            <div key={row.label} className="pf-row" style={{ padding: '0.85rem 0', borderTop: i ? '1px solid var(--glass-line)' : 'none' }}>
               <span className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>{row.label}</span>
               <span className={row.mono ? 'nums' : ''} style={{ color: 'var(--ink)', fontSize: '0.9rem', fontFamily: row.mono ? 'var(--font-mono)' : 'inherit', overflowWrap: 'anywhere', textAlign: 'right' }}>{row.value}</span>
             </div>
@@ -159,7 +161,7 @@ export default function Profile() {
       </div>
 
       {/* Preferences */}
-      <div className="card flex items-center justify-between gap-3" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }}>
+      <div className="glass pf-row rise d4" style={{ ...panel, marginTop: '1.5rem' }}>
         <div>
           <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>Appearance</p>
           <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>Currently {isDark ? 'dark' : 'light'}</p>
@@ -168,7 +170,7 @@ export default function Profile() {
       </div>
 
       {/* Quick actions */}
-      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }}>
+      <div className="glass rise d5" style={{ ...panel, marginTop: '1.5rem' }}>
         <h2 className="t-mono" style={{ color: 'var(--muted)' }}>Go to</h2>
         <div className="grid grid-cols-2 gap-3" style={{ marginTop: '1rem' }}>
           {quickActions.map((a) => (
@@ -178,7 +180,7 @@ export default function Profile() {
       </div>
 
       {/* Danger zone */}
-      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem', borderColor: 'var(--clay)' }}>
+      <div className="glass rise d6" style={{ ...panel, marginTop: '1.5rem', borderColor: 'var(--clay)' }}>
         <h2 className="t-mono" style={{ color: 'var(--clay)' }}>Danger zone</h2>
         <div className="flex flex-col gap-3" style={{ marginTop: '1rem' }}>
           <button

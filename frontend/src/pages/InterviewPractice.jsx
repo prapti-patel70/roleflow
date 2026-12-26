@@ -2,6 +2,7 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { API_URL } from '../api'
 import { IconArrow, IconCheck, IconMic } from '../components/icons'
+import PageHero from '../components/PageHero'
 
 const QUESTION_BANK = {
   general: {
@@ -46,6 +47,15 @@ const QUESTION_BANK = {
     ],
   },
 }
+
+const PERKS = [
+  { t: '21 real questions', d: 'General to leadership' },
+  { t: 'Instant feedback', d: 'On what you actually said' },
+  { t: 'Retry to improve', d: 'Beat your best score' },
+]
+
+// Fixed bar heights for the waveform (no randomness, so it never jumps on re-render)
+const BARS = [30, 55, 40, 75, 50, 90, 60, 35, 80, 45, 100, 65, 40, 85, 55, 30, 70, 95, 50, 40, 78, 60, 35, 88, 52, 66, 42, 92, 58, 36, 72, 48]
 
 const scoreCol = (s) => (s >= 8 ? 'var(--sage)' : s >= 6 ? 'var(--ember-ink)' : 'var(--clay)')
 
@@ -162,177 +172,217 @@ export default function InterviewPractice() {
 
   const totalAnswered = Object.keys(scores).length
   const totalQuestions = Object.values(QUESTION_BANK).reduce((sum, cat) => sum + cat.questions.length, 0)
+  const progressPct = totalQuestions ? (totalAnswered / totalQuestions) * 100 : 0
+
+  const goPractice = () => document.getElementById('practice')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
 
-      <header>
-        <p className="t-mono" style={{ color: 'var(--muted)' }}>Heard, then scored</p>
-        <h1 className="t-hero" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>Interview practice</h1>
-        <p className="t-body" style={{ color: 'var(--muted)', marginTop: '1rem', maxWidth: '54ch' }}>
-          Answer out loud, get feedback on what you actually said, and retry any question to beat your best score.
-        </p>
-      </header>
-
-      {/* Overall progress */}
-      <div className="card" style={{ padding: '1rem 1.25rem', marginTop: '1.5rem' }}>
-        <div className="flex items-center justify-between gap-3">
-          <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>Overall progress</p>
-          <p className="t-mono nums" style={{ color: 'var(--muted)' }}>{totalAnswered}/{totalQuestions}</p>
-        </div>
-        <div className="rounded-full" style={{ height: 6, background: 'var(--surface-2)', marginTop: '0.6rem', overflow: 'hidden' }}>
-          <div style={{ height: '100%', width: `${totalQuestions ? (totalAnswered / totalQuestions) * 100 : 0}%`, background: 'var(--sage)' }} />
-        </div>
-      </div>
-
-      {/* Category tabs */}
-      <div className="flex flex-wrap gap-2" style={{ marginTop: '1.5rem' }}>
-        {Object.entries(QUESTION_BANK).map(([key, cat]) => {
-          const active = category === key
-          return (
-            <button
-              key={key}
-              onClick={() => changeCategory(key)}
-              className="rounded-full"
-              style={{ minHeight: 44, padding: '0 1rem', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', background: active ? 'var(--surface-2)' : 'transparent', color: active ? 'var(--ink)' : 'var(--muted)', border: `1px solid ${active ? 'var(--anchor)' : 'var(--line)'}` }}
-            >
-              {cat.label}
+      <PageHero
+        eyebrow="Interview prep"
+        title={<>Walk in <span className="hl">ready.</span> Not rehearsed.</>}
+        sub="Answer real interview questions out loud and get honest feedback on what you actually said. Retry any question until you beat your best score."
+        perks={PERKS}
+        side="PRACTICE TODAY · CONFIDENT TOMORROW"
+        actions={
+          <>
+            <button onClick={goPractice} className="btn btn-primary btn-cta">
+              Start practising
+              <span className="btn-cta__arrow" aria-hidden="true"><IconArrow /><IconArrow /></span>
             </button>
-          )
-        })}
-      </div>
+            <button onClick={goPractice} className="btn btn-ghost">Browse questions</button>
+          </>
+        }
+      >
+        {/* Live mock-interview card: real question, real scores */}
+        <div className="iv-visual">
+          <div className="glass iv-card">
+            <div className="iv-top">
+              <div className="iv-who">
+                <span className="iv-av" aria-hidden="true">RF</span>
+                <span className="min-w-0">
+                  <b>Mock interview</b>
+                  <small>{QUESTION_BANK[category].label} · Question {currentQ + 1} of {questions.length}</small>
+                </span>
+              </div>
+              <span className={`iv-live ${recording ? 'iv-live--on' : ''}`}><i />{recording ? 'Recording' : 'Ready'}</span>
+            </div>
 
-      {/* Question progress segments */}
-      <div className="flex gap-2" style={{ marginTop: '1.5rem' }}>
-        {questions.map((_, i) => {
-          const isCurrent = i === currentQ
-          const isScored = !!scores[`${category}-${i}`]
-          return (
-            <button
-              key={i}
-              onClick={() => { setCurrentQ(i); setTranscript(''); setFeedback(null) }}
-              aria-label={`Go to question ${i + 1}`}
-              className="flex-1 flex items-center"
-              style={{ minHeight: 36, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-            >
-              <span className="w-full rounded-full" style={{ height: 4, background: isCurrent ? 'var(--anchor)' : isScored ? 'var(--sage)' : 'var(--line)' }} />
-            </button>
-          )
-        })}
-      </div>
+            <div className={`iv-wave ${recording ? 'iv-wave--on' : ''}`} aria-hidden="true">
+              {BARS.map((h, i) => <span key={i} className="iv-bar" style={{ '--h': h, '--i': i }} />)}
+            </div>
 
-      {/* Question card */}
-      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.25rem' }}>
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <span className="tag tag--muted nums">Question {currentQ + 1} / {questions.length}</span>
-          {bestScore && <span className="tag nums" style={{ color: 'var(--sage)', borderColor: 'var(--sage)' }}>Best {bestScore}/10</span>}
+            <div className="iv-q">
+              <span className="t-mono">Interviewer</span>
+              {questions[currentQ]}
+            </div>
+
+            <div className="iv-meter">
+              <div><span>Best score</span><span className="nums">{bestScore ? `${bestScore}/10` : '—'}</span></div>
+              <div className="up-bar"><i style={{ width: `${(bestScore || 0) * 10}%` }} /></div>
+              <div><span>Attempts</span><span className="nums">{attemptCount}</span></div>
+              <div><span>Questions scored</span><span className="nums">{totalAnswered}/{totalQuestions}</span></div>
+              <div className="up-bar"><i style={{ width: `${progressPct}%` }} /></div>
+            </div>
+          </div>
+          <div className="glass rf-chip"><span className="rf-dot" /> Heard, then scored</div>
         </div>
-        <h2 className="t-h3" style={{ marginTop: '1rem' }}>{questions[currentQ]}</h2>
-        {attemptCount > 0 && (
-          <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '0.5rem' }}>Attempts: <span className="nums">{attemptCount}</span></p>
-        )}
-      </div>
+      </PageHero>
 
-      {/* Answer card */}
-      <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }}>
-        <h3 className="t-mono" style={{ color: 'var(--muted)' }}>Your answer</h3>
-        <button
-          onClick={startRecording}
-          disabled={recording}
-          className="btn w-full"
-          style={{ marginTop: '0.85rem', background: recording ? 'var(--clay)' : 'var(--ember)', color: '#fff' }}
-        >
-          {recording ? (
-            <><span className="animate-pulse" aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 999, background: '#fff' }} /> Recording — speak now</>
-          ) : (
-            <><IconMic /> Start speaking</>
+      {/* ---------------- Practice area ---------------- */}
+      <div id="practice" className="max-w-3xl mx-auto" style={{ marginTop: 'clamp(2.5rem, 6vw, 4rem)', scrollMarginTop: '5rem' }}>
+
+        {/* Category tabs */}
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(QUESTION_BANK).map(([key, cat]) => {
+            const active = category === key
+            return (
+              <button
+                key={key}
+                onClick={() => changeCategory(key)}
+                aria-pressed={active}
+                className={`glass iv-tab ${active ? 'iv-tab--on' : ''}`}
+              >
+                {cat.label}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Question progress segments */}
+        <div className="flex gap-2" style={{ marginTop: '1.25rem' }}>
+          {questions.map((_, i) => {
+            const isCurrent = i === currentQ
+            const isScored = !!scores[`${category}-${i}`]
+            return (
+              <button
+                key={i}
+                onClick={() => { setCurrentQ(i); setTranscript(''); setFeedback(null) }}
+                aria-label={`Go to question ${i + 1}`}
+                className="flex-1 flex items-center"
+                style={{ minHeight: 36, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              >
+                <span className="iv-seg" style={{ background: isCurrent ? 'var(--ember)' : isScored ? 'var(--sage)' : 'var(--line)', boxShadow: isCurrent ? '0 0 10px var(--ember)' : 'none' }} />
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Question card */}
+        <div className="glass" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1rem', borderRadius: 18 }}>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="tag tag--muted nums">Question {currentQ + 1} / {questions.length}</span>
+            {bestScore && <span className="tag nums" style={{ color: 'var(--sage)', borderColor: 'var(--sage)' }}>Best {bestScore}/10</span>}
+          </div>
+          <h2 className="t-h3" style={{ marginTop: '1rem' }}>{questions[currentQ]}</h2>
+          {attemptCount > 0 && (
+            <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '0.5rem' }}>Attempts: <span className="nums">{attemptCount}</span></p>
           )}
-        </button>
+        </div>
 
-        {transcript && (
-          <div className="rounded-xl" style={{ background: 'var(--surface-2)', padding: '0.85rem', marginTop: '0.85rem' }}>
-            <p className="t-mono" style={{ color: 'var(--muted)' }}>Your answer</p>
-            <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.35rem', fontSize: '0.92rem' }}>{transcript}</p>
+        {/* Answer card */}
+        <div className="glass" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.25rem', borderRadius: 18 }}>
+          <h3 className="t-mono" style={{ color: 'var(--muted)' }}>Your answer</h3>
+          <button
+            onClick={startRecording}
+            disabled={recording}
+            className={`btn w-full ${recording ? 'iv-mic--on' : ''}`}
+            style={{ marginTop: '0.85rem', background: recording ? 'var(--clay)' : 'var(--ember)', color: '#fff' }}
+          >
+            {recording ? (
+              <><span className="animate-pulse" aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 999, background: '#fff' }} /> Recording — speak now</>
+            ) : (
+              <><IconMic /> Start speaking</>
+            )}
+          </button>
+
+          {transcript && (
+            <div className="rounded-xl" style={{ background: 'color-mix(in srgb, var(--ink) 6%, transparent)', border: '1px solid var(--glass-line)', padding: '0.85rem', marginTop: '0.85rem' }}>
+              <p className="t-mono" style={{ color: 'var(--muted)' }}>Your answer</p>
+              <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.35rem', fontSize: '0.92rem' }}>{transcript}</p>
+            </div>
+          )}
+
+          {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '0.6rem', fontSize: '0.9rem' }}>{error}</p>}
+        </div>
+
+        {/* Get feedback */}
+        {transcript && !feedback && (
+          <button onClick={handleGetFeedback} disabled={loading} className="btn btn-primary btn-cta w-full" style={{ marginTop: '1.25rem' }}>
+            {loading ? 'Analyzing your answer…' : 'Get feedback'}
+            <span className="btn-cta__arrow" aria-hidden="true"><IconArrow /><IconArrow /></span>
+          </button>
+        )}
+
+        {/* Feedback */}
+        {feedback && (
+          <section className="glass rise" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem', borderRadius: 18 }} aria-live="polite">
+            <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: '1rem' }}>
+              <span className="tag tag--seen"><IconCheck /> Heard</span>
+              <h3 className="t-h3">Feedback</h3>
+            </div>
+
+            {feedback.score && (
+              <div className="flex items-center gap-4" style={{ marginBottom: '1.25rem' }}>
+                <div className="nums" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '2.75rem', lineHeight: 1, color: scoreCol(feedback.score) }}>
+                  {feedback.score}<span style={{ fontSize: '1.1rem', color: 'var(--muted)' }}>/10</span>
+                </div>
+                <div className="flex-1">
+                  <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>{feedback.overall}</p>
+                  {bestScore && feedback.score < bestScore && (
+                    <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '0.25rem' }}>Your best: {bestScore}/10 — try again to beat it.</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {feedback.strengths && (
+              <div style={{ marginBottom: '1.25rem' }}>
+                <p className="t-mono" style={{ color: 'var(--sage)' }}>Strengths</p>
+                <div className="flex flex-col gap-1" style={{ marginTop: '0.5rem' }}>
+                  {feedback.strengths.map((s, i) => (
+                    <div key={i} className="flex gap-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--ink) 6%, transparent)', padding: '0.5rem 0.7rem' }}>
+                      <span style={{ color: 'var(--sage)', fontWeight: 700 }}>+</span>
+                      <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{s}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {feedback.improvements && (
+              <div style={{ marginBottom: '1.25rem' }}>
+                <p className="t-mono" style={{ color: 'var(--ember-ink)' }}>Improvements</p>
+                <div className="flex flex-col gap-1" style={{ marginTop: '0.5rem' }}>
+                  {feedback.improvements.map((imp, i) => (
+                    <div key={i} className="flex gap-2 rounded-lg" style={{ background: 'color-mix(in srgb, var(--ink) 6%, transparent)', padding: '0.5rem 0.7rem' }}>
+                      <span style={{ color: 'var(--ember-ink)', marginTop: '0.25rem', flexShrink: 0 }}><IconArrow size={14} /></span>
+                      <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{imp}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {feedback.better_answer && (
+              <div className="rounded-xl" style={{ padding: '0.85rem', border: '1px solid var(--anchor)', background: 'color-mix(in srgb, var(--anchor) 8%, transparent)' }}>
+                <p className="t-mono" style={{ color: 'var(--anchor)' }}>Suggested better answer</p>
+                <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.35rem', fontSize: '0.9rem' }}>{feedback.better_answer}</p>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Actions */}
+        {feedback && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" style={{ marginTop: '1.25rem' }}>
+            <button onClick={retryQuestion} className="btn btn-ghost">Retry</button>
+            <button onClick={prevQuestion} className="btn btn-ghost">Previous</button>
+            <button onClick={nextQuestion} className="btn btn-primary">Next</button>
           </div>
         )}
-
-        {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '0.6rem', fontSize: '0.9rem' }}>{error}</p>}
       </div>
-
-      {/* Get feedback */}
-      {transcript && !feedback && (
-        <button onClick={handleGetFeedback} disabled={loading} className="btn btn-primary w-full" style={{ marginTop: '1.25rem' }}>
-          {loading ? 'Analyzing your answer…' : 'Get feedback'}
-        </button>
-      )}
-
-      {/* Feedback */}
-      {feedback && (
-        <section className="card rise" style={{ padding: 'clamp(1.25rem, 4vw, 1.5rem)', marginTop: '1.5rem' }} aria-live="polite">
-          <div className="flex items-center gap-3 flex-wrap" style={{ marginBottom: '1rem' }}>
-            <span className="tag tag--seen"><IconCheck /> Heard</span>
-            <h3 className="t-h3">Feedback</h3>
-          </div>
-
-          {feedback.score && (
-            <div className="flex items-center gap-4" style={{ marginBottom: '1.25rem' }}>
-              <div className="nums" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '2.75rem', lineHeight: 1, color: scoreCol(feedback.score) }}>
-                {feedback.score}<span style={{ fontSize: '1.1rem', color: 'var(--muted)' }}>/10</span>
-              </div>
-              <div className="flex-1">
-                <p className="t-body" style={{ color: 'var(--ink)', fontWeight: 600 }}>{feedback.overall}</p>
-                {bestScore && feedback.score < bestScore && (
-                  <p className="t-body" style={{ color: 'var(--muted)', fontSize: '0.8rem', marginTop: '0.25rem' }}>Your best: {bestScore}/10 — try again to beat it.</p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {feedback.strengths && (
-            <div style={{ marginBottom: '1.25rem' }}>
-              <p className="t-mono" style={{ color: 'var(--sage)' }}>Strengths</p>
-              <div className="flex flex-col gap-1" style={{ marginTop: '0.5rem' }}>
-                {feedback.strengths.map((s, i) => (
-                  <div key={i} className="flex gap-2 rounded-lg" style={{ background: 'var(--surface-2)', padding: '0.5rem 0.7rem' }}>
-                    <span style={{ color: 'var(--sage)', fontWeight: 700 }}>+</span>
-                    <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{s}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {feedback.improvements && (
-            <div style={{ marginBottom: '1.25rem' }}>
-              <p className="t-mono" style={{ color: 'var(--ember-ink)' }}>Improvements</p>
-              <div className="flex flex-col gap-1" style={{ marginTop: '0.5rem' }}>
-                {feedback.improvements.map((imp, i) => (
-                  <div key={i} className="flex gap-2 rounded-lg" style={{ background: 'var(--surface-2)', padding: '0.5rem 0.7rem' }}>
-                    <span style={{ color: 'var(--ember-ink)', marginTop: '0.25rem', flexShrink: 0 }}><IconArrow size={14} /></span>
-                    <p className="t-body" style={{ color: 'var(--ink)', fontSize: '0.9rem' }}>{imp}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {feedback.better_answer && (
-            <div className="rounded-xl" style={{ padding: '0.85rem', border: '1px solid var(--anchor)', background: 'color-mix(in srgb, var(--anchor) 8%, var(--surface))' }}>
-              <p className="t-mono" style={{ color: 'var(--anchor)' }}>Suggested better answer</p>
-              <p className="t-body" style={{ color: 'var(--ink)', marginTop: '0.35rem', fontSize: '0.9rem' }}>{feedback.better_answer}</p>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Actions */}
-      {feedback && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" style={{ marginTop: '1.25rem' }}>
-          <button onClick={retryQuestion} className="btn btn-ghost">Retry</button>
-          <button onClick={prevQuestion} className="btn btn-ghost">Previous</button>
-          <button onClick={nextQuestion} className="btn btn-primary">Next</button>
-        </div>
-      )}
     </div>
   )
 }
