@@ -4,6 +4,10 @@
 
 Roleflow is a full-stack AI web application that helps job seekers navigate their careers with the help of AI. Upload your resume, find matching jobs, practice interviews, understand rejections, and build a roadmap to your dream job — all in one place.
 
+Live site: [https://roleflow-kappa.vercel.app](https://roleflow-kappa.vercel.app)
+
+Roleflow was built by Prapti Patel.
+
 ---
 
 ##  Features
