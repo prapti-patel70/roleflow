@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import pdfplumber
@@ -31,7 +31,8 @@ app.add_middleware(
 )
 
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-MODEL = "llama-3.3-70b-versatile"
+# Groq retired llama-3.3-70b-versatile. Override with the GROQ_MODEL env var if needed.
+MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # ── Firebase Firestore (REST API, no grpc) ──────────────────────────────────
 # Credentials come from the FIREBASE_CREDENTIALS env var (the raw service-account
@@ -120,14 +121,30 @@ class GetHistoryRequest(BaseModel):
 
 
 def ask_groq(prompt: str, max_tokens: int = 1500) -> dict:
-    response = client.chat.completions.create(
+    kwargs = dict(
         model=MODEL,
-        max_tokens=max_tokens,
+        # reasoning models spend part of the budget thinking, so allow extra room
+        max_tokens=max_tokens + 2000,
         messages=[{"role": "user", "content": prompt}],
     )
-    text = response.choices[0].message.content
+    try:
+        response = client.chat.completions.create(reasoning_effort="low", **kwargs)
+    except TypeError:
+        # older groq SDK without reasoning_effort
+        response = client.chat.completions.create(**kwargs)
+
+    text = response.choices[0].message.content or ""
     clean = text.replace("```json", "").replace("```", "").strip()
-    return json.loads(clean)
+
+    # keep only the JSON object, in case the model added any text around it
+    start, end = clean.find("{"), clean.rfind("}")
+    if start != -1 and end > start:
+        clean = clean[start:end + 1]
+
+    try:
+        return json.loads(clean)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=502, detail="The AI returned an unreadable answer. Please try again.")
 
 
 @app.get("/")
@@ -230,18 +247,34 @@ Return ONLY a JSON object with no extra text:
 
 @app.post("/match-jobs")
 def match_jobs(req: JobMatchRequest):
-    try:
-        jobs_response = requests.get("https://www.arbeitnow.com/api/job-board-api", timeout=10)
-        real_jobs = jobs_response.json().get("data", [])[:15]
-    except Exception:
-        real_jobs = []
+    # Fetch two pages of real, current openings
+    real_jobs = []
+    for page in (1, 2):
+        try:
+            r = requests.get(
+                "https://www.arbeitnow.com/api/job-board-api",
+                params={"page": page},
+                timeout=10,
+            )
+            real_jobs += r.json().get("data", [])
+        except Exception:
+            break
+    real_jobs = real_jobs[:40]
 
-    jobs_summary = "\n".join([
-        f"- {j.get('title')} at {j.get('company_name')} ({j.get('location')}): {j.get('tags', [])}"
-        for j in real_jobs
-    ])
+    if not real_jobs:
+        return {"jobs": []}
 
-    prompt = f"""You are a career advisor AI. Based on this resume and this list of REAL current job openings, pick the 5 best matching jobs and score them.
+    jobs_summary = "\n".join(
+        f"{i}. {j.get('title')} at {j.get('company_name')} ({j.get('location')})"
+        f" | remote: {j.get('remote')} | tags: {j.get('tags', [])}"
+        for i, j in enumerate(real_jobs)
+    )
+
+    prompt = f"""You are a career advisor AI. Based on this resume and this numbered list of REAL current job openings, pick the 6 best matching jobs and score each from 1 to 10.
+
+The candidate may be a student or early-career. Prefer junior, entry-level, intern, trainee, graduate and working-student roles.
+Senior, lead, principal, head-of or manager roles that need many years of experience should score 3 or lower, unless the resume clearly shows that level.
+Only pick jobs from the list, and refer to each one by its number.
 
 Resume: {req.resume_text}
 
@@ -252,18 +285,48 @@ Return ONLY a JSON object with no extra text:
 {{
   "jobs": [
     {{
-      "title": "exact job title from the list",
-      "company": "exact company name from the list",
-      "location": "exact location from the list",
+      "index": 0,
       "score": 8,
       "description": "2 sentence description based on the tags/role",
       "why_good_fit": "1 sentence why this candidate fits",
-      "missing_skills": ["skill1", "skill2"],
-      "url": ""
+      "missing_skills": ["skill1", "skill2"]
     }}
   ]
 }}"""
-    return ask_groq(prompt, max_tokens=2000)
+
+    result = ask_groq(prompt, max_tokens=2000)
+
+    # Build the final cards from the REAL listings, so title, company, location
+    # and the apply link are never invented or lost by the AI.
+    matched = []
+    seen = set()
+    for item in result.get("jobs", []):
+        try:
+            idx = int(item.get("index"))
+        except (TypeError, ValueError):
+            continue
+        if idx in seen or not (0 <= idx < len(real_jobs)):
+            continue
+        seen.add(idx)
+        real = real_jobs[idx]
+
+        try:
+            score = max(0, min(10, int(item.get("score", 0))))
+        except (TypeError, ValueError):
+            score = 0
+
+        matched.append({
+            "title": real.get("title"),
+            "company": real.get("company_name"),
+            "location": real.get("location"),
+            "score": score,
+            "description": item.get("description", ""),
+            "why_good_fit": item.get("why_good_fit", ""),
+            "missing_skills": item.get("missing_skills", []),
+            "url": real.get("url", ""),
+        })
+
+    return {"jobs": matched}
 
 
 @app.post("/save-resume")
