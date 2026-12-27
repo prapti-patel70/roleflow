@@ -537,3 +537,168 @@ Each image names the file, the folder, the change number, and the line numbers. 
 ### Fresh check after these fixes
 
 This is not yet the dream Roleflow. The local keyword path is better on the points above, but the written advice is still the fallback, because no server model key is present. The model fallback has not answered. The suggested interview answer leaves a blank for the result instead of writing a stronger answer. Mumbai matches are remote biotechnology roles open to India, not roles located in Mumbai itself. The live site is unchanged.
+
+## Fixes for the remaining gaps after the review fixes
+
+27 December 2026. Local branch `local-roleflow-fixes`. Nothing was pushed. No Groq or OpenRouter key is set, so the advice below is still the keyword fallback.
+
+| Item | What was wrong | What changed | Result checked |
+| --- | --- | --- | --- |
+| Interview suggested answer | The suggested answer kept her sentence and added a bracketed place for the result. It did not rewrite the answer. | `backend/main.py`, folder `backend`. `stronger_answer` splits “I worked on a lab project where I used…” into two sentences, and for “Tell me about yourself” starts with “About who I am and my background, here is one example from my work.” The instruction to add a result stays in the improvements, not inside the suggested answer. It does not invent a result. | Suggested answer: “About who I am and my background, here is one example from my work. I worked on a lab project. I used PCR and analysed the data in Python.” |
+| Rejection check | For a research associate job, the rejection check said the resume does not clearly show research. | `backend/main.py`, folder `backend`. If the resume already shows a related life-science field, “research” is treated as proof that is not shown yet, not as a missing field. Documentation is still named when the job asks for it and the resume does not. | Primary reason: “The resume already shows biotechnology, PCR, data analysis. It does not yet show proof of research work, and it does not clearly show: documentation.” |
+| Dream-job month 5 | The plan said to add the project with a measurable result, which can push a number the person does not have. | `backend/main.py`, folder `backend`. Month 5-6 now says to add the result actually got, and not to add a number that is not real. | Month 5-6: “Add the project to the resume with the result you actually got. Do not add a number you do not have.” |
+| Location label | Mumbai and California matches were remote roles open to India or the United States. The city was not named, and the page did not say that. | `backend/main.py` adds Remote when the listing says Location: Remote, and puts the preferred city on the card when the title or location names that city. `frontend/src/pages/JobMatches.jsx`, folder `frontend/src/pages`, shows a note when none of the close matches name the preferred place. A software search for Mumbai now also keeps “React.JS - Mumbai”, because React titles count as software. | Mumbai biotechnology cards say “Remote · Open to India, and other locations”. The page says none of these close matches name Mumbai. A software resume for Mumbai returned “React.JS - Mumbai” labeled “Mumbai · India”, and no such note. A sales resume for Mumbai returned Mumbai sales titles labeled with Mumbai. |
+| AI-review listings | The biotechnology matches are Mercor and SME Careers contracts that review AI-generated content. The titles look like research jobs, and one was scored 10/10. | `backend/main.py`, folder `backend`. When the listing text says it reviews AI-generated content, model grading, or training data, the card starts with “This listing is contract work reviewing or writing AI training content. It is not a lab job.” The local score for that kind of listing is capped at 6. | Both Mumbai biotechnology cards and all three California biotechnology cards start with that sentence and show 6/10. A software Mumbai search was not given that sentence. “React.JS - Mumbai” stayed 10/10. |
+| California location filter | A California search listed India as a location filter, even when the returned cards were open to the United States. | `frontend/src/pages/JobMatches.jsx`, folder `frontend/src/pages`. India is offered as a filter only when a returned job location names India or an Indian city. | California location options were “All locations”, “Remote”, and “Open to United States, and other locations”. Mumbai still offered India. |
+
+### Before and after screenshots of these code changes
+
+Each image names the file, the folder, the change number, and the line numbers. Red is before. Green is after.
+
+- File image: `gap_backend__main_py_1_1.png`
+
+![Before and after for gap_backend__main_py_1_1.png](fix-shots/gap_backend__main_py_1_1.png)
+
+- File image: `gap_backend__main_py_1_2.png`
+
+![Before and after for gap_backend__main_py_1_2.png](fix-shots/gap_backend__main_py_1_2.png)
+
+- File image: `gap_backend__main_py_2_1.png`
+
+![Before and after for gap_backend__main_py_2_1.png](fix-shots/gap_backend__main_py_2_1.png)
+
+- File image: `gap_backend__main_py_3_1.png`
+
+![Before and after for gap_backend__main_py_3_1.png](fix-shots/gap_backend__main_py_3_1.png)
+
+- File image: `gap_backend__main_py_3_2.png`
+
+![Before and after for gap_backend__main_py_3_2.png](fix-shots/gap_backend__main_py_3_2.png)
+
+- File image: `gap_backend__main_py_4_1.png`
+
+![Before and after for gap_backend__main_py_4_1.png](fix-shots/gap_backend__main_py_4_1.png)
+
+- File image: `gap_backend__main_py_5_1.png`
+
+![Before and after for gap_backend__main_py_5_1.png](fix-shots/gap_backend__main_py_5_1.png)
+
+- File image: `gap_backend__main_py_6_1.png`
+
+![Before and after for gap_backend__main_py_6_1.png](fix-shots/gap_backend__main_py_6_1.png)
+
+- File image: `gap_backend__main_py_6_2.png`
+
+![Before and after for gap_backend__main_py_6_2.png](fix-shots/gap_backend__main_py_6_2.png)
+
+- File image: `gap_backend__main_py_6_3.png`
+
+![Before and after for gap_backend__main_py_6_3.png](fix-shots/gap_backend__main_py_6_3.png)
+
+- File image: `gap_backend__main_py_7_1.png`
+
+![Before and after for gap_backend__main_py_7_1.png](fix-shots/gap_backend__main_py_7_1.png)
+
+- File image: `gap_backend__main_py_8_1.png`
+
+![Before and after for gap_backend__main_py_8_1.png](fix-shots/gap_backend__main_py_8_1.png)
+
+- File image: `gap_backend__main_py_8_2.png`
+
+![Before and after for gap_backend__main_py_8_2.png](fix-shots/gap_backend__main_py_8_2.png)
+
+- File image: `gap_backend__main_py_9_1.png`
+
+![Before and after for gap_backend__main_py_9_1.png](fix-shots/gap_backend__main_py_9_1.png)
+
+- File image: `gap_backend__main_py_10_1.png`
+
+![Before and after for gap_backend__main_py_10_1.png](fix-shots/gap_backend__main_py_10_1.png)
+
+- File image: `gap_backend__main_py_11_1.png`
+
+![Before and after for gap_backend__main_py_11_1.png](fix-shots/gap_backend__main_py_11_1.png)
+
+- File image: `gap_backend__main_py_12_1.png`
+
+![Before and after for gap_backend__main_py_12_1.png](fix-shots/gap_backend__main_py_12_1.png)
+
+- File image: `gap_backend__main_py_13_1.png`
+
+![Before and after for gap_backend__main_py_13_1.png](fix-shots/gap_backend__main_py_13_1.png)
+
+- File image: `gap_frontend__src__pages__JobMatches_jsx_1_1.png`
+
+![Before and after for gap_frontend__src__pages__JobMatches_jsx_1_1.png](fix-shots/gap_frontend__src__pages__JobMatches_jsx_1_1.png)
+
+- File image: `gap_frontend__src__pages__JobMatches_jsx_2_1.png`
+
+![Before and after for gap_frontend__src__pages__JobMatches_jsx_2_1.png](fix-shots/gap_frontend__src__pages__JobMatches_jsx_2_1.png)
+
+- File image: `gap_frontend__src__pages__JobMatches_jsx_3_1.png`
+
+![Before and after for gap_frontend__src__pages__JobMatches_jsx_3_1.png](fix-shots/gap_frontend__src__pages__JobMatches_jsx_3_1.png)
+
+- File image: `gap_frontend__src__pages__JobMatches_jsx_4_1.png`
+
+![Before and after for gap_frontend__src__pages__JobMatches_jsx_4_1.png](fix-shots/gap_frontend__src__pages__JobMatches_jsx_4_1.png)
+
+### Screen before and after
+
+**Mumbai jobs before this round**
+
+![Mumbai jobs before this round](fix-shots/gap4/before-jobs-mumbai.png)
+
+**Mumbai jobs after, location note**
+
+![Mumbai jobs after, location note](fix-shots/gap4/after-jobs-mumbai-note.png)
+
+**Mumbai jobs after, cards**
+
+![Mumbai jobs after, cards](fix-shots/gap4/after-jobs-mumbai.png)
+
+**California jobs before this round**
+
+![California jobs before this round](fix-shots/gap4/before-jobs-california.png)
+
+**California jobs after, location note**
+
+![California jobs after, location note](fix-shots/gap4/after-jobs-california-note.png)
+
+**California jobs after, cards**
+
+![California jobs after, cards](fix-shots/gap4/after-jobs-california.png)
+
+**Interview suggested answer before this round**
+
+![Interview suggested answer before this round](fix-shots/gap4/before-interview-suggested.png)
+
+**Interview suggested answer after this round**
+
+![Interview suggested answer after this round](fix-shots/gap4/after-interview-suggested.png)
+
+**Rejection check before this round**
+
+![Rejection check before this round](fix-shots/gap4/before-rejection.png)
+
+**Rejection check after this round**
+
+![Rejection check after this round](fix-shots/gap4/after-rejection.png)
+
+**Dream job before this round**
+
+![Dream job before this round](fix-shots/gap4/before-dream.png)
+
+**Dream job after, month 5-6**
+
+![Dream job after, month 5-6](fix-shots/gap4/after-dream.png)
+
+### Fresh check after these fixes
+
+This is still not the dream Roleflow, including apart from the server-side model check.
+
+The suggested interview answer is rewritten from her own words and tied to “tell me about yourself”. It does not include a result, because the result was not in what she said. The improvements still ask her to end with a result or what she learned.
+
+The Mumbai and California biotechnology matches are labeled as remote, as not located in that place, and as AI-training contract work. The allowed sources checked here did not return a biotechnology lab job located in Mumbai for this resume. Labeling that honestly is not the same as finding those jobs.
+
+The written advice is still the keyword fallback. The model fallback has not answered, because no server key is present. The live site is unchanged.

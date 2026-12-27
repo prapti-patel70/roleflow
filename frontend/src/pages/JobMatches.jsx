@@ -49,6 +49,7 @@ export default function JobMatches() {
 
   const resumeText = localStorage.getItem('resumeText') || ''
   const [preferredLocation, setPreferredLocation] = useState(() => localStorage.getItem('preferredLocation') || '')
+  const [locationNote, setLocationNote] = useState('')
 
   const fetchJobs = async () => {
     if (!resumeText) {
@@ -72,6 +73,7 @@ export default function JobMatches() {
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed")
       setJobs(data.jobs || [])
+      setLocationNote(data.location_note || '')
       setSearched(true)
       toast.success(`Found ${data.jobs?.length || 0} matches`, { id: loadingToast })
     } catch (err) {
@@ -115,7 +117,8 @@ export default function JobMatches() {
         else locations.add(job.location)
       }
     })
-    return ['all', 'Remote', 'India', ...Array.from(locations).filter(l => l !== 'Remote')]
+    const indiaListed = jobs.some(job => INDIAN_CITIES.some(city => (job.location || '').toLowerCase().includes(city.toLowerCase())))
+    return ['all', 'Remote', ...(indiaListed ? ['India'] : []), ...Array.from(locations).filter(l => l !== 'Remote')]
   }, [jobs])
 
   // Filter + sort jobs
@@ -261,6 +264,10 @@ export default function JobMatches() {
             <span className="tag tag--seen"><IconCheck /> Seen</span>
             <span className="t-body" style={{ color: 'var(--muted)' }}>Read your resume — {jobs.length} roles scored.</span>
           </div>
+        )}
+
+        {jobs.length > 0 && locationNote && (
+          <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.75rem', maxWidth: 720 }}>{locationNote}</p>
         )}
 
         {/* Filters */}
