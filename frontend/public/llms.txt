@@ -1,0 +1,24 @@
+# Roleflow
+
+> Roleflow is an AI career companion that reads your resume, explains your rejections, and helps you find the roles that fit.
+
+Roleflow was built by Prapti Patel.
+
+Roleflow is a career companion. Upload a PDF resume, then use job matches, interview practice, rejection autopsy and a dream-job roadmap built around that resume.
+
+## Pages
+
+- [Home](https://roleflow-kappa.vercel.app/): Roleflow is an AI career companion that reads your resume, explains your rejections, and helps you find the roles that fit.
+- [About](https://roleflow-kappa.vercel.app/about): Roleflow is a career companion. Upload a PDF resume, then use job matches, interview practice, rejection autopsy and a dream-job roadmap built around that resume.
+- [Contact](https://roleflow-kappa.vercel.app/contact): Roleflow was built by Prapti Patel. Use the GitHub repository prapti-patel70/roleflow for project contact.
+- [Privacy](https://roleflow-kappa.vercel.app/privacy): How Roleflow stores resume text in this browser, and on the backend if you are signed in.
+- [Terms](https://roleflow-kappa.vercel.app/terms): Roleflow gives practice feedback and job suggestions. It is not a hiring decision, and job links go to the original listing.
+- [Upload your resume](https://roleflow-kappa.vercel.app/upload): Drop your PDF and Roleflow reads it in full, line by line, skill by skill. Everything after this is built around what it finds.
+- [Job matches](https://roleflow-kappa.vercel.app/jobs): Roleflow scores real open roles against your resume and shows the reason behind every score.
+- [Interview practice](https://roleflow-kappa.vercel.app/interview): Answer real interview questions out loud and get honest feedback on what you actually said.
+- [Rejection autopsy](https://roleflow-kappa.vercel.app/rejection): Paste the job and the resume you sent. Roleflow tells you the real reason you were passed over, and how to fix it.
+- [Dream job roadmap](https://roleflow-kappa.vercel.app/dreamjob): Name the job you actually want. Roleflow builds a six-month plan from where you are now to there.
+
+## Source
+
+- GitHub repository: https://github.com/prapti-patel70/roleflow (prapti-patel70/roleflow)
