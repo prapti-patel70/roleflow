@@ -3,6 +3,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { useTheme } from './context/theme-context'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
+import Seo from './components/Seo'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Upload from './pages/Upload'
@@ -30,6 +31,7 @@ return (
         color: 'var(--ink)',
       }}
     >
+      <Seo />
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />

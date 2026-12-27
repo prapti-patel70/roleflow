@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://roleflow-kappa.vercel.app/sitemap.xml
