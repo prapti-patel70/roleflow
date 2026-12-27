@@ -152,6 +152,7 @@ class DreamJobRequest(BaseModel):
 class InterviewRequest(BaseModel):
     question: str
     answer: str
+    resume_text: str = ""
 
 
 class JobMatchRequest(BaseModel):
@@ -227,7 +228,20 @@ def ask_groq(prompt: str, max_tokens: int = 1500):
 
 
 
-def stronger_answer(answer: str, question: str = "") -> str:
+def resume_intro(resume_text: str) -> str:
+    """Use a background the resume already states. Do not invent one."""
+    text = resume_text or ""
+    student = bool(re.search(r"\b(student|bsc|b\.sc|bachelor|undergraduate)\b", text, re.I))
+    if re.search(r"biotech", text, re.I) and student:
+        return "I am a biotechnology student."
+    if re.search(r"\b(accounting|commerce)\b", text, re.I) and student:
+        return "I am an accounting student."
+    if re.search(r"computer science|software", text, re.I) and student:
+        return "I am a computer science student."
+    return ""
+
+
+def stronger_answer(answer: str, question: str = "", resume_text: str = "") -> str:
     """Rewrite the answer in the person's own words. Do not invent a result."""
     text = re.sub(r"\s+", " ", (answer or "").strip())
     if not text:
@@ -248,8 +262,11 @@ def stronger_answer(answer: str, question: str = "") -> str:
     q = (question or "").lower()
     if "yourself" in q and not re.match(r"^(i am|i'm|my name)\b", rewritten, flags=re.I):
         # The question asks who they are, but the answer only gives an example.
-        # Do not invent a name, degree, or field that was not said.
-        if not rewritten.lower().startswith("about who i am"):
+        # Use the background already on the resume. Do not invent one.
+        intro = resume_intro(resume_text)
+        if intro:
+            rewritten = intro + " " + rewritten
+        elif not rewritten.lower().startswith("about who i am"):
             rewritten = "About who I am and my background, here is one example from my work. " + rewritten
     if rewritten[-1] not in ".!?":
         rewritten += "."
@@ -257,7 +274,7 @@ def stronger_answer(answer: str, question: str = "") -> str:
     return rewritten
 
 
-def local_interview(question: str, answer: str) -> dict:
+def local_interview(question: str, answer: str, resume_text: str = "") -> dict:
     words = tokens(answer)
     n = len(answer.split())
     q_words = set(tokens(question))
@@ -278,14 +295,17 @@ def local_interview(question: str, answer: str) -> dict:
     score = max(1, min(10, score))
     strengths = []
     improvements = []
-    has_example = bool(re.search(r"\b(result|improved|built|led|reduced|increased|project|worked|lab|internship)\b", answer.lower()))
+    has_example = bool(re.search(
+        r"\b(result|improved|built|led|reduced|increased|project|worked|lab|internship|repeated|checked|failed)\b|did not work",
+        answer.lower(),
+    ))
     if n >= 25:
         strengths.append("The answer is long enough to explain the point.")
     elif has_example:
         strengths.append("You included something you actually did.")
     else:
         improvements.append("Add a concrete example and say what you did, not only what you know.")
-    if overlap or re.search(r"\b(i am|i'm|my)\b", answer.lower()):
+    if overlap or re.search(r"\b(i|i am|i'm|my|we)\b", answer.lower()):
         strengths.append("The answer is about you and stays close to the question.")
     else:
         improvements.append("Tie the answer back to the question in the first sentence.")
@@ -302,7 +322,7 @@ def local_interview(question: str, answer: str) -> dict:
         "overall": "This score looks at how clearly you answered, whether you stayed on the question, and whether you gave an example.",
         "strengths": strengths[:3],
         "improvements": improvements[:3],
-        "better_answer": stronger_answer(answer, question),
+        "better_answer": stronger_answer(answer, question, resume_text),
         "source": "local",
     }
 
@@ -484,7 +504,27 @@ def fetch_jobs():
 def clean_title(title: str) -> str:
     title = title or ""
     title = re.sub(r"\s*\((?:m/f/d|m/w/d|m/f/x|f/m/d|w/m/d)\)", "", title, flags=re.I)
+    title = re.sub(r"^(?:public:|job template:)\s*", "", title, flags=re.I)
     return re.sub(r"\s{2,}", " ", title).strip()
+
+
+COUNTRY_PREFERENCES = {
+    "india", "usa", "us", "united states", "germany", "uk", "united kingdom",
+}
+
+
+def job_names_preferred_place(job: dict, preferred: str) -> bool:
+    """A city or state search keeps a listing only when that place is named."""
+    preferred = (preferred or "").strip()
+    key = preferred.lower()
+    if not preferred or key in ("remote", "anywhere", "worldwide") or key in COUNTRY_PREFERENCES:
+        return True
+    blob = f"{job.get('title') or ''} {job.get('location') or ''}"
+    if re.search(r"\b" + re.escape(preferred) + r"\b", blob, re.I):
+        return True
+    if key == "california" and re.search(r",\s*ca\b", blob, re.I):
+        return True
+    return False
 
 
 def names_preferred_place(job: dict, preferred: str) -> bool:
@@ -570,9 +610,9 @@ SOFTWARE_TITLE = re.compile(
     r"\b(software|developer|frontend|backend|full[- ]stack|programmer|devops|react(?:\.js)?|javascript)\b",
     re.I,
 )
-FINANCE_TITLE = re.compile(r"\b(finance|accountant|accounting|banking|cfo)\b", re.I)
+FINANCE_TITLE = re.compile(r"\b(finance|accountant|accountants|accounting|accounts|banking|cfo)\b", re.I)
 SENIOR_TITLE = re.compile(
-    r"\b(senior|lead|leader|principal|head|manager|director|staff|vice president|vp)\b",
+    r"\b(senior|sr\.?|lead|leader|principal|head|manager|director|staff|vice president|vp)\b",
     re.I,
 )
 
@@ -672,7 +712,7 @@ def role_excerpt(description: str, title: str = "") -> str:
 
 def local_match(resume_text: str, real_jobs: list, preferred: str = "") -> list:
     resume = set(tokens(resume_text))
-    senior = re.compile(r"\b(senior|lead|principal|head|manager|director|staff|vice president|vp)\b", re.I)
+    senior = re.compile(r"\b(senior|sr\.?|lead|principal|head|manager|director|staff|vice president|vp)\b", re.I)
     junior = re.compile(r"\b(junior|intern|internship|trainee|graduate|working student|entry)\b", re.I)
     scored = []
     field_known = bool(resume_field(resume_text))
@@ -898,7 +938,7 @@ Return ONLY a JSON object with no extra text:
     result = ask_groq(prompt)
     if result and "score" in result:
         return result
-    return local_interview(req.question, req.answer)
+    return local_interview(req.question, req.answer, req.resume_text)
 
 
 @app.post("/match-jobs")
@@ -910,8 +950,13 @@ def match_jobs(req: JobMatchRequest):
         raise HTTPException(status_code=400, detail="Add the job location you want, such as Mumbai or California.")
     real_jobs, source_report = collect_jobs(preferred, req.resume_text)
     real_jobs = real_jobs[:250]
+    real_jobs = [job for job in real_jobs if job_names_preferred_place(job, preferred)]
     if resume_field(req.resume_text):
         real_jobs = [job for job in real_jobs if field_fits(req.resume_text, job)]
+    preferred_key = preferred.lower()
+    city_search = preferred_key not in ("remote", "anywhere", "worldwide") and preferred_key not in COUNTRY_PREFERENCES
+    if resume_field(req.resume_text) == "life" and city_search:
+        real_jobs = [job for job in real_jobs if not ai_review_listing(job)]
     if not real_jobs:
         return {"jobs": [], "source": "none", "preferred_location": preferred, "location_note": "", **source_report}
 

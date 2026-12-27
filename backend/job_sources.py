@@ -195,6 +195,55 @@ def from_arbeitnow():
     return [job for job in jobs if job]
 
 
+
+def from_employalert(preferred: str, sector: str = ""):
+    """India city listings from the public EmployAlert jobs API.
+
+    The API is free and read-only, with no key. Agency listings are recruited
+    by EmployAlert for a confidential client, so the company is that label.
+    """
+    preferred = (preferred or "").strip()
+    if not preferred or preferred.lower() in ("remote", "anywhere", "worldwide"):
+        return []
+    jobs = []
+    page = 1
+    while page <= 3:
+        # Search the city itself. A sector word can miss a nearby title,
+        # such as "Accountant" when the resume says accounting.
+        params = {"city": preferred, "per_page": 20, "page": page}
+        data = _get("https://employalert.com/api/public/v1/jobs", params)
+        for item in data.get("results") or []:
+            loc = item.get("location") or {}
+            if isinstance(loc, dict):
+                country = str(loc.get("country") or "")
+                if country and country.lower() != "india":
+                    continue
+                location = ", ".join(
+                    part for part in (loc.get("city"), loc.get("state"), country) if part
+                )
+            else:
+                location = _norm(loc)
+            hiring = item.get("hiring") or {}
+            company = hiring.get("display") or hiring.get("name") or "EmployAlert"
+            description = item.get("summary") or ""
+            experience = item.get("experience") or {}
+            if experience.get("label"):
+                description = (description + " Experience: " + experience["label"] + ".").strip()
+            jobs.append(_job(
+                item.get("title"),
+                company,
+                location,
+                description,
+                item.get("url") or item.get("apply_url"),
+                "EmployAlert",
+                item.get("category"),
+            ))
+        if not data.get("has_more"):
+            break
+        page += 1
+    return [job for job in jobs if job]
+
+
 def location_terms(preferred: str):
     key = preferred.lower().strip()
     terms = {key}
@@ -236,11 +285,16 @@ def location_rank(job: dict, preferred: str) -> int:
     return 0
 
 
+def _dedupe_title(title: str) -> str:
+    title = re.sub(r"^(?:public:|job template:)\s*", "", title or "", flags=re.I)
+    return re.sub(r"\s+", " ", title).strip().lower()
+
+
 def _dedupe(jobs):
     seen = set()
     unique = []
     for job in jobs:
-        key = (job["title"].lower(), job["company_name"].lower())
+        key = (_dedupe_title(job["title"]), job["company_name"].lower())
         if key in seen:
             continue
         seen.add(key)
@@ -277,6 +331,7 @@ def collect_jobs(preferred: str, resume_hint: str = ""):
         "Remotive": from_remotive,
         "Remote OK": from_remoteok,
         "Arbeitnow": from_arbeitnow,
+        "EmployAlert": lambda: from_employalert(preferred, sector),
     }
     collected = []
     used = []

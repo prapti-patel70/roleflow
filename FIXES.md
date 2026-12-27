@@ -702,3 +702,135 @@ The suggested interview answer is rewritten from her own words and tied to “te
 The Mumbai and California biotechnology matches are labeled as remote, as not located in that place, and as AI-training contract work. The allowed sources checked here did not return a biotechnology lab job located in Mumbai for this resume. Labeling that honestly is not the same as finding those jobs.
 
 The written advice is still the keyword fallback. The model fallback has not answered, because no server key is present. The live site is unchanged.
+
+## Job-result quality fixes
+
+27 December 2026. Local branch `local-roleflow-fixes`. Nothing was pushed. No Groq or OpenRouter key is set, so written advice is still the keyword fallback.
+
+| Item | What was wrong | What changed | Result checked |
+| --- | --- | --- | --- |
+| City job matches | A Mumbai or California search for the biotechnology resume returned remote AI-content contracts that did not name that city. | `backend/main.py`, folder `backend`. A city or state search now keeps a listing only when the title or location names that place. For a life-science resume, a city search also drops listings that review AI training content. | Mumbai and California biotechnology searches now show “No close matches came back”. They no longer show the Mercor AI-content contracts. |
+| India city listings | Accounting and sales searches for Mumbai had few listings located in Mumbai. The earlier sources are mostly remote boards. | `backend/job_sources.py`, folder `backend`. Added the public EmployAlert jobs API, which needs no key. It searches the preferred city. Agency listings keep the company label EmployAlert gives, including “recruiting for a confidential client”. | An accounting student resume for Mumbai returned “Entry-Level Accountant in Mumbai – Full-Time” and “Hiring Accounts & Taxation Executive in Mumbai”, both located in Mumbai, Maharashtra, India. EmployAlert’s current Mumbai listings did not include a biotechnology lab job. |
+| Duplicate finance titles | India accounting results included “PUBLIC:” and “Job Template:” copies of the same Sutherland role. | `backend/job_sources.py` treats those prefixes as the same title when removing duplicates. `backend/main.py` removes those prefixes from the displayed title. | The India accounting search no longer showed the PUBLIC or Job Template copies. |
+| Senior abbreviation | “Sr Accounting Specialist” could stay in a student search because the senior check looked for “senior”, not “Sr”. | `backend/main.py`, folder `backend`. The student senior check now includes `sr`. | Mumbai accounting results for the accounting student were the entry-level accountant and the accounts executive. Neither is a senior title. |
+| Interview feedback | “Tell me about yourself” was told to tie the answer back to the question. A challenge answer about a failed PCR was told to add a concrete example. The suggested answer started with “About who I am and my background”. | `backend/main.py` and `frontend/src/pages/InterviewPractice.jsx`. A first-person answer is not told to tie itself back. A described failure counts as an example. The interview request now sends the saved resume. If the resume says biotechnology student, the suggested answer starts with “I am a biotechnology student.” | Suggested answer: “I am a biotechnology student. I worked on a lab project. I used PCR and analysed the data in Python.” The remaining improvement is “End with a result or what you learned.” |
+
+### Before and after screenshots of these code changes
+
+Each image names the file, the folder, the change number, and the line numbers. Red is before. Green is after.
+
+- File `quality_backend__job_sources_py_1_1.png`, folder `fix-shots/quality`
+
+![quality_backend__job_sources_py_1_1.png](fix-shots/quality/quality_backend__job_sources_py_1_1.png)
+
+- File `quality_backend__job_sources_py_1_2.png`, folder `fix-shots/quality`
+
+![quality_backend__job_sources_py_1_2.png](fix-shots/quality/quality_backend__job_sources_py_1_2.png)
+
+- File `quality_backend__job_sources_py_2_1.png`, folder `fix-shots/quality`
+
+![quality_backend__job_sources_py_2_1.png](fix-shots/quality/quality_backend__job_sources_py_2_1.png)
+
+- File `quality_backend__job_sources_py_3_1.png`, folder `fix-shots/quality`
+
+![quality_backend__job_sources_py_3_1.png](fix-shots/quality/quality_backend__job_sources_py_3_1.png)
+
+- File `quality_backend__main_py_10_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_10_1.png](fix-shots/quality/quality_backend__main_py_10_1.png)
+
+- File `quality_backend__main_py_11_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_11_1.png](fix-shots/quality/quality_backend__main_py_11_1.png)
+
+- File `quality_backend__main_py_1_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_1_1.png](fix-shots/quality/quality_backend__main_py_1_1.png)
+
+- File `quality_backend__main_py_2_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_2_1.png](fix-shots/quality/quality_backend__main_py_2_1.png)
+
+- File `quality_backend__main_py_3_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_3_1.png](fix-shots/quality/quality_backend__main_py_3_1.png)
+
+- File `quality_backend__main_py_4_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_4_1.png](fix-shots/quality/quality_backend__main_py_4_1.png)
+
+- File `quality_backend__main_py_5_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_5_1.png](fix-shots/quality/quality_backend__main_py_5_1.png)
+
+- File `quality_backend__main_py_6_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_6_1.png](fix-shots/quality/quality_backend__main_py_6_1.png)
+
+- File `quality_backend__main_py_7_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_7_1.png](fix-shots/quality/quality_backend__main_py_7_1.png)
+
+- File `quality_backend__main_py_7_2.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_7_2.png](fix-shots/quality/quality_backend__main_py_7_2.png)
+
+- File `quality_backend__main_py_8_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_8_1.png](fix-shots/quality/quality_backend__main_py_8_1.png)
+
+- File `quality_backend__main_py_9_1.png`, folder `fix-shots/quality`
+
+![quality_backend__main_py_9_1.png](fix-shots/quality/quality_backend__main_py_9_1.png)
+
+- File `quality_frontend__src__pages__InterviewPractice_jsx_1_1.png`, folder `fix-shots/quality`
+
+![quality_frontend__src__pages__InterviewPractice_jsx_1_1.png](fix-shots/quality/quality_frontend__src__pages__InterviewPractice_jsx_1_1.png)
+
+### Screen before and after
+
+**Mumbai biotechnology jobs before this round**
+
+![Mumbai biotechnology jobs before this round](fix-shots/quality/before-jobs-mumbai.png)
+
+**Mumbai biotechnology jobs after this round**
+
+![Mumbai biotechnology jobs after this round](fix-shots/quality/after-jobs-mumbai.png)
+
+**California biotechnology jobs before this round**
+
+![California biotechnology jobs before this round](fix-shots/quality/before-jobs-california.png)
+
+**California biotechnology jobs after this round**
+
+![California biotechnology jobs after this round](fix-shots/quality/after-jobs-california.png)
+
+**Mumbai accounting jobs after this round**
+
+![Mumbai accounting jobs after this round](fix-shots/quality/after-jobs-finance-mumbai.png)
+
+**Mumbai software jobs after this round**
+
+![Mumbai software jobs after this round](fix-shots/quality/after-jobs-software-mumbai.png)
+
+**Remote biotechnology jobs after this round**
+
+![Remote biotechnology jobs after this round](fix-shots/quality/after-jobs-remote.png)
+
+**Interview suggested answer before this round**
+
+![Interview suggested answer before this round](fix-shots/quality/before-interview.png)
+
+**Interview suggested answer after this round**
+
+![Interview suggested answer after this round](fix-shots/quality/after-interview.png)
+
+### Fresh check after these fixes
+
+This is still not the dream Roleflow, including apart from the server-side model check.
+
+The Mumbai and California biotechnology searches no longer show the remote AI-content contracts. They show that no close match came back. That is more honest, and it is not the same as finding a biotechnology lab job located in that city. The allowed sources checked here still did not return one.
+
+A remote biotechnology search still returns the two Mercor AI-content contracts, labeled as not a lab job and scored 6/10. An India biotechnology search still returns those same contracts.
+
+The written advice is still the keyword fallback. Login, Google sign-in, the signed-in profile, and voice recording are still untested with a real account or microphone. The live site is unchanged.

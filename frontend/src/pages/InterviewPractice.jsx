@@ -121,7 +121,7 @@ export default function InterviewPractice() {
       const res = await fetch(`${API_URL}/interview-feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: questions[currentQ], answer: transcript }),
+        body: JSON.stringify({ question: questions[currentQ], answer: transcript, resume_text: localStorage.getItem('resumeText') || '' }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed")
