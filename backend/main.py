@@ -226,6 +226,23 @@ def ask_groq(prompt: str, max_tokens: int = 1500):
     return parsed if isinstance(parsed, dict) else None
 
 
+
+def stronger_answer(answer: str) -> str:
+    """Rewrite only with the person's own words. Do not invent a result."""
+    text = (answer or "").strip()
+    if not text:
+        return "Start with who you are, give one example of what you did, and finish with the result."
+    has_result = bool(re.search(
+        r"\b(result|improved|learned|increased|reduced|outcome)\b",
+        text.lower(),
+    )) or bool(re.search(r"\d", text))
+    if has_result:
+        return text
+    if text[-1] not in ".!?":
+        text += "."
+    return text + " [Add the result of that work, or what you learned. Use only what actually happened.]"
+
+
 def local_interview(question: str, answer: str) -> dict:
     words = tokens(answer)
     n = len(answer.split())
@@ -271,11 +288,7 @@ def local_interview(question: str, answer: str) -> dict:
         "overall": "This score looks at how clearly you answered, whether you stayed on the question, and whether you gave an example.",
         "strengths": strengths[:3],
         "improvements": improvements[:3],
-        "better_answer": (
-            (answer.strip().rstrip(".") + ". I would finish by saying what the result was, or what I learned from doing it.")
-            if answer.strip()
-            else "Start with who you are, give one example of what you did, and finish with the result."
-        ),
+        "better_answer": stronger_answer(answer),
         "source": "local",
     }
 
@@ -345,15 +358,43 @@ def local_roadmap(dream_job: str, resume_text: str) -> dict:
         fit = 45
     else:
         fit = 25
-    gap = ", ".join(missing) if missing else "clearer proof of " + (", ".join(resume_skills[:3]) if resume_skills else "the skills you already list")
     target = dream_job.strip() or "your dream job"
+    related_field = [skill for skill in resume_skills if skill in (
+        "biotechnology", "pcr", "data analysis", "microbiology", "cell culture",
+        "clinical research", "lab techniques", "biology",
+    )]
+    # A dream title such as "research associate" uses "research" as the role name.
+    # If the resume already shows a related field, that word is not a missing skill.
+    proof_gap = False
+    if "research" in missing and related_field:
+        missing = [skill for skill in missing if skill != "research"]
+        proof_gap = True
+    preferred_order = ["biotechnology", "pcr", "data analysis", "python"]
+    related_field = sorted(related_field, key=lambda skill: preferred_order.index(skill) if skill in preferred_order else 99)
+    shown = ", ".join(("PCR" if skill == "pcr" else skill) for skill in (related_field[:3] or resume_skills[:3]))
+    if proof_gap:
+        gap = "proof of research work, such as a project you did, the method, and the result"
+        foundation = (
+            f"Your resume already shows {shown}. It does not yet show {gap}. "
+            "Add that proof only from work you actually did."
+        )
+    elif missing:
+        gap = ", ".join(missing)
+        foundation = f"Close the clearest gaps for {target}: {gap}."
+    else:
+        gap = "clearer proof of " + (shown if shown else "the skills you already list")
+        foundation = f"Make the evidence easier to see for {target}: {gap}."
     return {
         "current_fit": f"{fit}% based on the skills visible in the resume for “{target}”. This is an estimate, not a hiring decision.",
-        "goal": f"Be ready to apply for {target} with projects that show the missing pieces.",
+        "goal": (
+            f"Be ready to apply for {target} by showing proof of research work you have actually done."
+            if proof_gap
+            else f"Be ready to apply for {target} with projects that show the missing pieces."
+        ),
         "months": [
             {
                 "period": "Month 1-2: Foundation",
-                "focus": f"Close the clearest gaps for {target}: {gap}.",
+                "focus": foundation,
                 "actions": [
                     "List the skills named in the target role and mark which ones your resume already proves.",
                     f"Build evidence for {gap}, using work or study you can show.",
@@ -429,12 +470,109 @@ def shorten_location(location: str, preferred: str = "") -> str:
     return "Open to many locations"
 
 
+
+LIFE_TITLE = re.compile(
+    r"\b(biotech|biotechnology|biology|biological|biologist|biochemist|biochemistry|"
+    r"genomics|genome|bioprocess|microbiology|laboratory|life sciences?|"
+    r"pharmaceutical|pharmacology)\b",
+    re.I,
+)
+SALES_TITLE = re.compile(
+    r"\b(sales|commercial|account executive|account manager|business development)\b",
+    re.I,
+)
+SOFTWARE_TITLE = re.compile(
+    r"\b(software|developer|frontend|backend|full[- ]stack|programmer|devops)\b",
+    re.I,
+)
+FINANCE_TITLE = re.compile(r"\b(finance|accountant|accounting|banking|cfo)\b", re.I)
+SENIOR_TITLE = re.compile(
+    r"\b(senior|lead|leader|principal|head|manager|director|staff|vice president|vp)\b",
+    re.I,
+)
+
+
+def resume_field(resume_text: str) -> str:
+    lower = (resume_text or "").lower()
+    if re.search(r"biotech|biology|microbiology|life science|biochem", lower):
+        return "life"
+    if re.search(r"\b(sales|marketing)\b", lower):
+        return "sales"
+    if re.search(r"software|developer|javascript|react|computer science", lower):
+        return "software"
+    if re.search(r"\bpython\b", lower):
+        return "software"
+    if re.search(r"finance|accounting|banking", lower):
+        return "finance"
+    return ""
+
+
+def resume_is_student(resume_text: str) -> bool:
+    return bool(re.search(r"\b(student|intern|bsc|b\.sc|bachelor|undergraduate)\b", resume_text or "", re.I))
+
+
+def field_fits(resume_text: str, job: dict) -> bool:
+    """Field fit is judged from the job title, not from company marketing."""
+    title = str(job.get("title") or "")
+    field = resume_field(resume_text)
+    if resume_is_student(resume_text) and SENIOR_TITLE.search(title):
+        return False
+    if re.search(r"\bph\.?d\b", title, re.I) and not re.search(r"\bph\.?d\b", resume_text or "", re.I):
+        return False
+    if field == "life":
+        if SALES_TITLE.search(title):
+            return False
+        return bool(LIFE_TITLE.search(title))
+    if field == "sales":
+        return bool(SALES_TITLE.search(title))
+    if field == "software":
+        return bool(SOFTWARE_TITLE.search(title))
+    if field == "finance":
+        return bool(FINANCE_TITLE.search(title))
+    return True
+
+
+def role_excerpt(description: str, title: str = "") -> str:
+    text = re.sub(r"\s+", " ", description or "").strip()
+    if not text:
+        return ""
+    start = None
+    title_core = re.sub(r"\s*\(.*?\)", "", title or "").strip()
+    title_core = re.sub(r"\s+", " ", title_core)
+    if len(title_core) >= 8:
+        idx = text.lower().find(title_core.lower())
+        if idx > 30:
+            start = idx
+    if start is None:
+        for marker in (
+            r"\bPosition:\s*",
+            r"\bJob Overview:\s*",
+            r"\bJob Description:\s*",
+            r"\bAbout the role\b",
+            r"\bRole Responsibilities\b",
+            r"\bWhat you will do\b",
+            r"\bThe role\b",
+        ):
+            match = re.search(marker, text, re.I)
+            if match:
+                start = match.start()
+                break
+    if start:
+        text = text[start:]
+    if len(text) > 420:
+        text = text[:417].rsplit(" ", 1)[0] + "..."
+    return text
+
+
 def local_match(resume_text: str, real_jobs: list, preferred: str = "") -> list:
     resume = set(tokens(resume_text))
     senior = re.compile(r"\b(senior|lead|principal|head|manager|director|staff|vice president|vp)\b", re.I)
     junior = re.compile(r"\b(junior|intern|internship|trainee|graduate|working student|entry)\b", re.I)
     scored = []
+    field_known = bool(resume_field(resume_text))
     for job in real_jobs:
+        if field_known and not field_fits(resume_text, job):
+            continue
         blob = " ".join([
             str(job.get("title") or ""),
             str(job.get("company_name") or ""),
@@ -465,7 +603,7 @@ def local_match(resume_text: str, real_jobs: list, preferred: str = "") -> list:
             why = "This listing does not mention the skills on your resume (" + ", ".join(resume_skills[:4]) + "), so it is a weaker fit."
         else:
             why = "The resume does not name a clear skill for this role yet, so treat it as a stretch."
-        description = (job.get("description") or "").strip()
+        description = role_excerpt(job.get("description") or "", job.get("title") or "")
         if not description:
             description = (job.get("title") or "Role") + " at " + (job.get("company_name") or "the company") + "."
         scored.append((score, len(overlap), {
@@ -480,7 +618,9 @@ def local_match(resume_text: str, real_jobs: list, preferred: str = "") -> list:
             "source": job.get("source", ""),
         }))
     scored.sort(key=lambda row: (row[0], row[1]), reverse=True)
-    return [row[2] for row in scored[:6]]
+    # Do not fill the list with weak matches just to show six cards.
+    kept = [row for row in scored if row[0] >= 5]
+    return [row[2] for row in kept[:6]]
 
 
 def cards_from_model(result: dict, real_jobs: list, preferred: str = "") -> list:
@@ -508,7 +648,7 @@ def cards_from_model(result: dict, real_jobs: list, preferred: str = "") -> list
             "company": real.get("company_name"),
             "location": shorten_location(real.get("location"), preferred),
             "score": score,
-            "description": item.get("description", ""),
+            "description": role_excerpt(real.get("description") or item.get("description") or "", real.get("title") or ""),
             "why_good_fit": item.get("why_good_fit", ""),
             "missing_skills": item.get("missing_skills", []),
             "url": real.get("url", ""),
@@ -591,6 +731,7 @@ def dream_job(req: DreamJobRequest):
     if not req.dream_job.strip() or not req.resume_text.strip():
         raise HTTPException(status_code=400, detail="Add both the dream job and the resume.")
     prompt = f"""You are a career mentor. Build a 6-month roadmap for this person to reach their dream job.
+Do not treat a missing word in the resume as a missing skill. If the resume already shows a related field, say what is already there, and ask for proof of the work rather than telling them to learn that field from scratch.
 
 Dream Job: {req.dream_job}
 Current Resume: {req.resume_text}
@@ -641,7 +782,7 @@ Return ONLY a JSON object with no extra text:
   "overall": "one sentence overall assessment",
   "strengths": ["strength 1", "strength 2"],
   "improvements": ["improvement 1", "improvement 2"],
-  "better_answer": "a short example of a stronger answer in 2-3 sentences"
+  "better_answer": "a stronger version of the candidate's own answer. Use only what they said. If the result is missing, leave a clear place for them to add it. Do not invent an outcome."
 }}"""
     result = ask_groq(prompt)
     if result and "score" in result:
@@ -658,6 +799,8 @@ def match_jobs(req: JobMatchRequest):
         raise HTTPException(status_code=400, detail="Add the job location you want, such as Mumbai or California.")
     real_jobs, source_report = collect_jobs(preferred, req.resume_text)
     real_jobs = real_jobs[:250]
+    if resume_field(req.resume_text):
+        real_jobs = [job for job in real_jobs if field_fits(req.resume_text, job)]
     if not real_jobs:
         return {"jobs": [], "source": "none", "preferred_location": preferred, **source_report}
 
@@ -670,6 +813,7 @@ def match_jobs(req: JobMatchRequest):
 
 The candidate may be a student or early-career. Prefer junior, entry-level, intern, trainee, graduate and working-student roles.
 Senior, lead, principal, head-of or manager roles that need many years of experience should score 3 or lower, unless the resume clearly shows that level.
+Judge field fit separately from location fit. A job in the preferred location is not a match if the title is a different kind of work, such as sales for a biotechnology student. Do not include weak matches just to return 6 jobs.
 Only pick jobs from the list, and refer to each one by its number. The list is numbered from 0.
 
 Resume: {req.resume_text}

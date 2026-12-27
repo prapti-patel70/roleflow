@@ -233,7 +233,7 @@ export default function InterviewPractice() {
       </PageHero>
 
       {/* ---------------- Practice area ---------------- */}
-      <div id="practice" className="max-w-3xl mx-auto" style={{ marginTop: 'clamp(2.5rem, 6vw, 4rem)', scrollMarginTop: '5rem' }}>
+      <div id="practice" className="max-w-3xl mx-auto" style={{ marginTop: 'clamp(2.5rem, 6vw, 4rem)', scrollMarginTop: '6.5rem' }}>
 
         {/* Category tabs */}
         <div className="flex flex-wrap gap-2">

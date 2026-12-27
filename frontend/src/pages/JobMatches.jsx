@@ -204,7 +204,7 @@ export default function JobMatches() {
         }
       >
         <div className="jm-stack">
-          {EXAMPLES.map((e, i) => (
+          {!(searched && jobs.length > 0) && EXAMPLES.map((e, i) => (
             <div key={e.title} className="jm-mini" style={{ '--x': e.x, '--y': e.y, '--r': e.r, '--d': e.d, zIndex: 3 - i }}>
               <span className="jm-ex">Example</span>
               <div className="flex items-start justify-between gap-3">
@@ -250,8 +250,8 @@ export default function JobMatches() {
 
         {searched && !loading && jobs.length === 0 && !error && (
           <div className="glass" style={{ padding: '1.25rem 1.5rem', borderRadius: 18, maxWidth: 640 }}>
-            <h2 className="t-h3">No roles came back</h2>
-            <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>Try searching again in a moment.</p>
+            <h2 className="t-h3">No close matches came back</h2>
+            <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>No listing in this location was close to the field on your resume. Try another location, or search again in a moment.</p>
           </div>
         )}
 

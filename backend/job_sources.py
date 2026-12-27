@@ -90,8 +90,10 @@ def _job(title, company, location, description, url, source, sector=""):
     if not title:
         return None
     description = strip_html(description)
-    if len(description) > 420:
-        description = description[:417].rsplit(" ", 1)[0] + "..."
+    # Keep the full text here. The card excerpt is chosen later, after
+    # company marketing at the start can be skipped.
+    if len(description) > 8000:
+        description = description[:8000].rsplit(" ", 1)[0]
     return {
         "title": title,
         "company_name": _norm(company) or "Company not listed",

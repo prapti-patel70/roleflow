@@ -380,3 +380,160 @@ What still felt wrong:
 - The browser used for this review was on UTC, and the greeting was morning. That matches UTC morning. It does not show what an India visitor would see from an IP lookup, because this local visit has no public IP.
 
 Overall: she can get through every feature, and the name and location problems from last time are mostly fixed. She would trust the rejection check more than before. She still would not fully trust the job list or the suggested interview answer for a real application.
+
+## Review fixes after the fresh non-technical review
+
+27 December 2026. Local branch `local-roleflow-fixes`. Nothing was pushed. The server still has no Groq or OpenRouter key, so these checks used the keyword fallback.
+
+| Item | What was wrong | What changed | Result checked |
+| --- | --- | --- | --- |
+| Resume summary | Dashboard showed 11 words and 114 characters. | `frontend/src/pages/Dashboard.jsx` now shows the field, the skills named, and what is thin. | Dashboard shows Biotechnology; PCR, data analysis, Python; No results or numbers. Very short. |
+| Job field fit | Mumbai results included sales roles and Canada PR (Non Voice). | `backend/main.py` judges the job title against the resume field, drops sales titles for a biotechnology resume, drops senior titles and PhD titles for a student, and does not fill six cards with weak matches. | Mumbai returned 2 biotechnology roles. California returned 3. Sales and Canada PR were not in those lists. A software resume still returned Python developer roles. A sales resume still returned sales roles. |
+| Job descriptions | Cards started with company marketing. | `backend/job_sources.py` keeps the full description. `backend/main.py` starts the card at the role text. | Cards start at Position, the role title, or the role overview. |
+| Example cards | Example backend, frontend, and data analyst cards stayed above real matches. | `frontend/src/pages/JobMatches.jsx` hides those example cards once real matches are shown. | Mumbai and California result pages no longer show the example cards. |
+| Interview answer | Suggested answer repeated her answer and said she would finish by naming a result. | `backend/main.py` keeps her words and adds a place to insert the real result. It does not invent one. The model prompt says the same. | Suggested answer: her sentence, then “[Add the result of that work, or what you learned. Use only what actually happened.]” |
+| Dream-job gap | Plan treated “research” as a missing skill. | `backend/main.py` says the resume already shows biotechnology, PCR, and data analysis, and asks for proof of research work. | Month 1-2 says that. The goal no longer says “missing pieces” for this case. |
+| Interview menu | Review said the top menu sat over General, Behavioral, Technical, and Leadership. | `frontend/src/pages/InterviewPractice.jsx` scroll margin changed from 5rem to 6.5rem. | After Start practising, the General button top was 104px and the menu bottom was 65px, so the buttons were below the menu. |
+| Greeting | Local review used UTC browser time. | No greeting code change. | Localhost with browser UTC returned Good morning, source browser. Localhost with browser Asia/Kolkata returned Good afternoon, source browser. A forwarded public IP, which ipwho.is placed in Bhubaneswar, Asia/Kolkata, returned Good afternoon, source ip, while the browser timezone was UTC. |
+
+### Before and after screenshots of these code changes
+
+Each image names the file, the folder, the change number, and the line numbers. Red is before. Green is after.
+
+- File image: `review_backend__job_sources_py_1_1.png`
+
+![Before and after for review_backend__job_sources_py_1_1.png](fix-shots/review_backend__job_sources_py_1_1.png)
+
+- File image: `review_backend__main_py_10_1.png`
+
+![Before and after for review_backend__main_py_10_1.png](fix-shots/review_backend__main_py_10_1.png)
+
+- File image: `review_backend__main_py_11_1.png`
+
+![Before and after for review_backend__main_py_11_1.png](fix-shots/review_backend__main_py_11_1.png)
+
+- File image: `review_backend__main_py_1_1.png`
+
+![Before and after for review_backend__main_py_1_1.png](fix-shots/review_backend__main_py_1_1.png)
+
+- File image: `review_backend__main_py_2_1.png`
+
+![Before and after for review_backend__main_py_2_1.png](fix-shots/review_backend__main_py_2_1.png)
+
+- File image: `review_backend__main_py_3_1.png`
+
+![Before and after for review_backend__main_py_3_1.png](fix-shots/review_backend__main_py_3_1.png)
+
+- File image: `review_backend__main_py_3_2.png`
+
+![Before and after for review_backend__main_py_3_2.png](fix-shots/review_backend__main_py_3_2.png)
+
+- File image: `review_backend__main_py_4_1.png`
+
+![Before and after for review_backend__main_py_4_1.png](fix-shots/review_backend__main_py_4_1.png)
+
+- File image: `review_backend__main_py_4_2.png`
+
+![Before and after for review_backend__main_py_4_2.png](fix-shots/review_backend__main_py_4_2.png)
+
+- File image: `review_backend__main_py_4_3.png`
+
+![Before and after for review_backend__main_py_4_3.png](fix-shots/review_backend__main_py_4_3.png)
+
+- File image: `review_backend__main_py_5_1.png`
+
+![Before and after for review_backend__main_py_5_1.png](fix-shots/review_backend__main_py_5_1.png)
+
+- File image: `review_backend__main_py_6_1.png`
+
+![Before and after for review_backend__main_py_6_1.png](fix-shots/review_backend__main_py_6_1.png)
+
+- File image: `review_backend__main_py_7_1.png`
+
+![Before and after for review_backend__main_py_7_1.png](fix-shots/review_backend__main_py_7_1.png)
+
+- File image: `review_backend__main_py_8_1.png`
+
+![Before and after for review_backend__main_py_8_1.png](fix-shots/review_backend__main_py_8_1.png)
+
+- File image: `review_backend__main_py_9_1.png`
+
+![Before and after for review_backend__main_py_9_1.png](fix-shots/review_backend__main_py_9_1.png)
+
+- File image: `review_frontend__src__pages__Dashboard_jsx_1_1.png`
+
+![Before and after for review_frontend__src__pages__Dashboard_jsx_1_1.png](fix-shots/review_frontend__src__pages__Dashboard_jsx_1_1.png)
+
+- File image: `review_frontend__src__pages__Dashboard_jsx_2_1.png`
+
+![Before and after for review_frontend__src__pages__Dashboard_jsx_2_1.png](fix-shots/review_frontend__src__pages__Dashboard_jsx_2_1.png)
+
+- File image: `review_frontend__src__pages__Dashboard_jsx_3_1.png`
+
+![Before and after for review_frontend__src__pages__Dashboard_jsx_3_1.png](fix-shots/review_frontend__src__pages__Dashboard_jsx_3_1.png)
+
+- File image: `review_frontend__src__pages__InterviewPractice_jsx_1_1.png`
+
+![Before and after for review_frontend__src__pages__InterviewPractice_jsx_1_1.png](fix-shots/review_frontend__src__pages__InterviewPractice_jsx_1_1.png)
+
+- File image: `review_frontend__src__pages__JobMatches_jsx_1_1.png`
+
+![Before and after for review_frontend__src__pages__JobMatches_jsx_1_1.png](fix-shots/review_frontend__src__pages__JobMatches_jsx_1_1.png)
+
+- File image: `review_frontend__src__pages__JobMatches_jsx_2_1.png`
+
+![Before and after for review_frontend__src__pages__JobMatches_jsx_2_1.png](fix-shots/review_frontend__src__pages__JobMatches_jsx_2_1.png)
+
+### Screen before and after
+
+**Dashboard before**
+
+![Dashboard before](fix-shots/review3/before-dashboard.png)
+
+**Dashboard after**
+
+![Dashboard after](fix-shots/review3/after-dashboard.png)
+
+**Mumbai jobs before**
+
+![Mumbai jobs before](fix-shots/review3/before-jobs-mumbai.png)
+
+**Mumbai jobs after**
+
+![Mumbai jobs after](fix-shots/review3/after-jobs-mumbai.png)
+
+**California jobs before**
+
+![California jobs before](fix-shots/review3/before-jobs-california.png)
+
+**California jobs after**
+
+![California jobs after](fix-shots/review3/after-jobs-california.png)
+
+**Interview before**
+
+![Interview before](fix-shots/review3/before-interview.png)
+
+**Interview after, category buttons**
+
+![Interview after, category buttons](fix-shots/review3/after-interview.png)
+
+**Interview after, suggested answer**
+
+![Interview after, suggested answer](fix-shots/review3/after-interview-suggested.png)
+
+**Dream job before**
+
+![Dream job before](fix-shots/review3/before-dream.png)
+
+**Dream job after**
+
+![Dream job after](fix-shots/review3/after-dream.png)
+
+**Rejection check after these fixes**
+
+![Rejection check after these fixes](fix-shots/review3/after-rejection.png)
+
+### Fresh check after these fixes
+
+This is not yet the dream Roleflow. The local keyword path is better on the points above, but the written advice is still the fallback, because no server model key is present. The model fallback has not answered. The suggested interview answer leaves a blank for the result instead of writing a stronger answer. Mumbai matches are remote biotechnology roles open to India, not roles located in Mumbai itself. The live site is unchanged.

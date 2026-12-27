@@ -34,11 +34,36 @@ function CountUp({ value }) {
   return isNum ? n.toLocaleString() : value
 }
 
+
+const SKILL_WORDS = [
+  'pcr', 'data analysis', 'python', 'excel', 'sql', 'statistics', 'microbiology',
+  'cell culture', 'biotechnology', 'documentation', 'machine learning', 'java',
+  'javascript', 'react', 'accounting', 'finance', 'marketing', 'sales', 'research',
+]
+
+function readResume(text) {
+  const lower = (text || '').toLowerCase()
+  let field = 'Not named'
+  if (/biotech/.test(lower)) field = 'Biotechnology'
+  else if (/biology/.test(lower)) field = 'Biology'
+  else if (/computer|software|developer/.test(lower)) field = 'Software'
+  else if (/commerce|accounting|finance/.test(lower)) field = 'Commerce'
+  const skills = SKILL_WORDS.filter((skill) => lower.includes(skill) && skill !== 'biotechnology')
+  const thin = []
+  if (!/\d/.test(text || '')) thin.push('No results or numbers')
+  if ((text || '').split(/\s+/).filter(Boolean).length < 40) thin.push('Very short')
+  return {
+    field,
+    skills: skills.length ? skills.map((skill) => skill === 'pcr' ? 'PCR' : skill === 'python' ? 'Python' : skill).join(', ') : 'None named',
+    thin: thin.length ? thin.join('. ') : 'Results are mentioned',
+  }
+}
+
 export default function Dashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [resumeText, setResumeText] = useState('')
-  const [wordCount, setWordCount] = useState(0)
+  const [resumeReading, setResumeReading] = useState({ field: '', skills: '', thin: '' })
   const [greeting, setGreeting] = useState('')
   const [loading, setLoading] = useState(true)
 
@@ -88,7 +113,7 @@ export default function Dashboard() {
         navigate('/upload')
       } else {
         setResumeText(text)
-        setWordCount(text.split(' ').filter(w => w).length)
+        setResumeReading(readResume(text))
       }
       setLoading(false)
     }
@@ -116,9 +141,9 @@ export default function Dashboard() {
   const firstName = savedName.split(' ')[0] || user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
 
   const stats = [
-    { label: 'Words in resume', value: wordCount },
-    { label: 'Characters', value: resumeText.length },
-    { label: 'AI features ready', value: '4' },
+    { label: 'Field on the resume', value: resumeReading.field },
+    { label: 'Skills named', value: resumeReading.skills },
+    { label: 'What is thin', value: resumeReading.thin },
     { label: 'Status', value: 'Active' },
   ]
 
