@@ -1,6 +1,5 @@
-import { createContext, useContext, useState } from 'react'
-
-const ThemeContext = createContext()
+import { useState } from 'react'
+import { ThemeContext } from './theme-context'
 
 export function ThemeProvider({ children }) {
   const [isDark, setIsDark] = useState(true)
@@ -12,8 +11,4 @@ export function ThemeProvider({ children }) {
       </div>
     </ThemeContext.Provider>
   )
-}
-
-export function useTheme() {
-  return useContext(ThemeContext)
 }

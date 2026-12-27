@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { useTheme } from '../context/ThemeContext'
-import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/theme-context'
+import { useAuth } from '../context/auth-context'
 import { getUserId } from '../userId'
 import { IconArrow, IconCheck } from '../components/icons'
 

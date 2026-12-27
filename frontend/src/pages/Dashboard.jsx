@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/auth-context'
 import { API_URL } from '../api'
 import { getUserId } from '../userId'
 import { IconArrow } from '../components/icons'
@@ -10,14 +10,11 @@ const statAccents = ['var(--anchor)', 'var(--ember)', 'var(--sage)', 'var(--mute
 // Numbers count up once; text values are shown as they are.
 function CountUp({ value }) {
   const isNum = typeof value === 'number'
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const [n, setN] = useState(0)
 
   useEffect(() => {
-    if (!isNum) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setN(value)
-      return
-    }
+    if (!isNum || reduceMotion) return
     let raf
     let start
     const dur = 900
@@ -29,9 +26,10 @@ function CountUp({ value }) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [value, isNum])
+  }, [value, isNum, reduceMotion])
 
-  return isNum ? n.toLocaleString() : value
+  if (!isNum) return value
+  return (reduceMotion ? value : n).toLocaleString()
 }
 
 
@@ -125,7 +123,7 @@ export default function Dashboard() {
       setLoading(false)
     }
     loadResume()
-  }, [])
+  }, [navigate])
 
   useEffect(() => {
     const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''

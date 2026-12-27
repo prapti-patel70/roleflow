@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom'
-import { useTheme } from '../context/ThemeContext'
+import { useTheme } from '../context/theme-context'
 
 // Set to false to turn the background scene off on every page.
 const SHOW_BACKDROP = true
