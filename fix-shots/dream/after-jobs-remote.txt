@@ -1,0 +1,71 @@
+Roleflow
+Home
+Upload resume
+Job matches
+Interview
+Rejection autopsy
+Dream job
+Log in
+JOB MATCHES
+Roles that actually fit you.
+
+Roleflow scores real open roles against your resume — and shows the reason behind every score. No endless scrolling.
+
+Search again
+Real open roles
+Scored against your resume
+A reason for every score
+See why it fits
+Filter and save
+Keep the ones you like
+EXAMPLE
+Backend Developer
+
+Remote · Full-time
+
+Python
+APIs
+SQL
+9/10
+EXAMPLE
+Frontend Engineer
+
+Hybrid · Full-time
+
+React
+CSS
+7/10
+EXAMPLE
+Data Analyst
+
+On-site · Contract
+
+Excel
+SQL
+6/10
+Scored against your resume
+MATCHED, NOT GUESSED
+PREFERRED JOB LOCATION
+No close matches came back
+
+No listing in this location was close to the field on your resume. Try another location, or search again in a moment.
+
+Roleflow
+
+An AI career companion that reads your resume, explains your rejections, and helps you find the roles that fit.
+
+FEATURES
+Upload resume
+Job matches
+Interview
+Rejection autopsy
+Dream job
+COMPANY
+About
+Contact
+Privacy
+Terms
+
+© 2026 Roleflow — built by Prapti Patel
+
+A BRIGHTER NEXT STEP

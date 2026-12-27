@@ -1,0 +1,4 @@
+mode: groq_rejected | groq keys: 1 | openrouter key: True
+   attempt: groq openai/gpt-oss-120b error groq 429 0.1
+   attempt: groq openai/gpt-oss-20b ok 0.4 finish stop parsed
+== request 1 autopsy source: (model) | elapsed 0.8 | The resume lacks evidence of the required laboratory techniques, regulatory standards, and sufficient seniorit

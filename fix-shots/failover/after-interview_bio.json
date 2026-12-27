@@ -1,0 +1,14 @@
+{
+ "score": 4,
+ "overall": "The response is too brief and lacks context, making it hard to gauge the candidate's relevance and strengths.",
+ "strengths": [
+  "Mentions specific task (preparing samples)",
+  "Shows attention to detail by checking results twice"
+ ],
+ "improvements": [
+  "Provide a concise career narrative that ties the experience to the role applied for",
+  "Include results or impact of the work (e.g., improved accuracy, saved time)",
+  "Highlight relevant skills and achievements beyond a single task"
+ ],
+ "better_answer": "I am a biotechnology student. I worked on a PCR lab project. I prepared samples and checked the results twice when one run did not work."
+}

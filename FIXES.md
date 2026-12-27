@@ -834,3 +834,559 @@ The Mumbai and California biotechnology searches no longer show the remote AI-co
 A remote biotechnology search still returns the two Mercor AI-content contracts, labeled as not a lab job and scored 6/10. An India biotechnology search still returns those same contracts.
 
 The written advice is still the keyword fallback. Login, Google sign-in, the signed-in profile, and voice recording are still untested with a real account or microphone. The live site is unchanged.
+
+## Worldwide job search round
+
+27 December 2026. Local only. Not committed and not pushed. No Groq or OpenRouter key is set, so advice still uses the local keyword fallback.
+
+This round includes the earlier uncommitted source changes and the advisor patch, plus the follow-up fixes after checking that patch. The code images compare the working files with the last local commit `0cb9124`.
+
+| Item | What was wrong | What changed | Result checked |
+| --- | --- | --- | --- |
+| Place reading | "Toronto, Canada" returned no close matches. Only a short list of places was known. | `backend/places.py` and `backend/data/admin1CodesASCII.txt` read cities, regions, countries and Remote from GeoNames data. | "Toronto, Canada" is understood as Toronto, Canada. It still returns no confirmed biotechnology match in Toronto. |
+| Wrong-field jobs | London showed Adobe and Spotify research-scientist roles. New York showed a Deutsche Bank semiconductor role and a US Bancorp energy role. Toronto showed Waabi research-scientist roles. | `backend/matching.py` requires life-science evidence before a shared title such as Research Scientist is kept. | London now shows 2 clinical roles. New York now shows 3 roles in New York City. Toronto no longer shows the Waabi roles, and it shows no confirmed match. |
+| Broken BioTecNika titles | Mumbai showed "Officer Field: Microbiology Experience Required: 1 to 3 years". India and Remote showed blog titles ending in Apply Online Here or Apply Now. | `backend/job_sources.py` reads Position Title, and joins Field when the position is only Officer. | Mumbai no longer shows the Ciron title. India shows "Junior Executive, Manufacturing" and "Scientist – Antibody Drug Conjugates (ADC)". Remote shows "Bioinformatics Intern". |
+| Experience for a student | A California Natera Lab Associate asking for a minimum of 1 year came back for the biotechnology student. | `backend/main.py` keeps an early-career listing only when the stated experience is under 1 year, or not stated. `backend/matching.py` treats a 1-3 year range as above entry level. | That Natera Lab Associate is no longer in the California results. California returned 6 other roles. |
+| Same-state cities | A New York City search also showed Hauppauge, Pearl River and Ithaca. | `backend/job_sources.py` drops same-state towns when the city itself has listings. `backend/places.py` ignores "Near Mumbai". | New York now shows 3 listings located in New York City. One of them, Anthropic, also lists San Francisco. |
+| Empty result text | An empty search only said no close match. | `backend/main.py` and `frontend/src/pages/JobMatches.jsx` say how many listings were read and whether the country has matches. | Toronto says 257 listings were read, none confirmed, and Canada has 7 matches elsewhere. Berlin and Paris say the same kind of thing for Germany and France. |
+| Source credit | Cards did not name the source. | `frontend/src/pages/JobMatches.jsx` links the source name. `frontend/src/pages/InfoPage.jsx` credits GeoNames, CC BY 4.0. | Mumbai cards show "Listing from BioTecNika" or "Listing from Parlel". |
+| Model fallback | A reply in the wrong shape could be accepted instead of trying the next model. | `backend/main.py` and `backend/model_router.py`. | Not checked with a real key. No key is set. |
+
+### Still not the dream Roleflow
+
+Toronto, Berlin and Paris still return no confirmed biotechnology match for this resume. Several cards still say the source did not publish a description. Advice is still the keyword fallback. Real sign-in, the signed-in profile, and the microphone are still untested. Nothing was pushed.
+
+The file `backend/data/admin1CodesASCII.txt` is GeoNames region-code data, 3803 lines. It is data, not application logic, so it is not split into code screenshots here.
+
+**Mumbai biotechnology jobs before this round**
+
+![Mumbai biotechnology jobs before this round](fix-shots/worldwide/before-jobs-mumbai.png)
+
+**Mumbai biotechnology jobs after this round**
+
+![Mumbai biotechnology jobs after this round](fix-shots/worldwide/after-jobs-mumbai.png)
+
+**Toronto biotechnology jobs before this round**
+
+![Toronto biotechnology jobs before this round](fix-shots/worldwide/before-jobs-toronto.png)
+
+**Toronto biotechnology jobs after this round**
+
+![Toronto biotechnology jobs after this round](fix-shots/worldwide/after-jobs-toronto.png)
+
+**Toronto, Canada biotechnology jobs before this round**
+
+![Toronto, Canada biotechnology jobs before this round](fix-shots/worldwide/before-jobs-toronto-canada.png)
+
+**Toronto, Canada biotechnology jobs after this round**
+
+![Toronto, Canada biotechnology jobs after this round](fix-shots/worldwide/after-jobs-toronto-canada.png)
+
+**London biotechnology jobs before this round**
+
+![London biotechnology jobs before this round](fix-shots/worldwide/before-jobs-london.png)
+
+**London biotechnology jobs after this round**
+
+![London biotechnology jobs after this round](fix-shots/worldwide/after-jobs-london.png)
+
+**Berlin biotechnology jobs before this round**
+
+![Berlin biotechnology jobs before this round](fix-shots/worldwide/before-jobs-berlin.png)
+
+**Berlin biotechnology jobs after this round**
+
+![Berlin biotechnology jobs after this round](fix-shots/worldwide/after-jobs-berlin.png)
+
+**New York biotechnology jobs before this round**
+
+![New York biotechnology jobs before this round](fix-shots/worldwide/before-jobs-new-york.png)
+
+**New York biotechnology jobs after this round**
+
+![New York biotechnology jobs after this round](fix-shots/worldwide/after-jobs-new-york.png)
+
+**Dubai biotechnology jobs before this round**
+
+![Dubai biotechnology jobs before this round](fix-shots/worldwide/before-jobs-dubai.png)
+
+**Dubai biotechnology jobs after this round**
+
+![Dubai biotechnology jobs after this round](fix-shots/worldwide/after-jobs-dubai.png)
+
+**Dashboard before this round**
+
+![Dashboard before this round](fix-shots/worldwide/before-dashboard.png)
+
+**Dashboard after this round**
+
+![Dashboard after this round](fix-shots/worldwide/after-dashboard.png)
+
+### Code changes since the last local commit
+
+**backend__job_sources.py_1.png**
+
+![Code change backend__job_sources.py_1.png](fix-shots/worldwide/code/backend__job_sources.py_1.png)
+
+**backend__job_sources.py_2.png**
+
+![Code change backend__job_sources.py_2.png](fix-shots/worldwide/code/backend__job_sources.py_2.png)
+
+**backend__job_sources.py_3.png**
+
+![Code change backend__job_sources.py_3.png](fix-shots/worldwide/code/backend__job_sources.py_3.png)
+
+**backend__job_sources.py_4.png**
+
+![Code change backend__job_sources.py_4.png](fix-shots/worldwide/code/backend__job_sources.py_4.png)
+
+**backend__job_sources.py_5.png**
+
+![Code change backend__job_sources.py_5.png](fix-shots/worldwide/code/backend__job_sources.py_5.png)
+
+**backend__job_sources.py_6.png**
+
+![Code change backend__job_sources.py_6.png](fix-shots/worldwide/code/backend__job_sources.py_6.png)
+
+**backend__job_sources.py_7.png**
+
+![Code change backend__job_sources.py_7.png](fix-shots/worldwide/code/backend__job_sources.py_7.png)
+
+**backend__job_sources.py_8.png**
+
+![Code change backend__job_sources.py_8.png](fix-shots/worldwide/code/backend__job_sources.py_8.png)
+
+**backend__job_sources.py_9.png**
+
+![Code change backend__job_sources.py_9.png](fix-shots/worldwide/code/backend__job_sources.py_9.png)
+
+**backend__job_sources.py_10.png**
+
+![Code change backend__job_sources.py_10.png](fix-shots/worldwide/code/backend__job_sources.py_10.png)
+
+**backend__job_sources.py_11.png**
+
+![Code change backend__job_sources.py_11.png](fix-shots/worldwide/code/backend__job_sources.py_11.png)
+
+**backend__job_sources.py_12.png**
+
+![Code change backend__job_sources.py_12.png](fix-shots/worldwide/code/backend__job_sources.py_12.png)
+
+**backend__job_sources.py_13.png**
+
+![Code change backend__job_sources.py_13.png](fix-shots/worldwide/code/backend__job_sources.py_13.png)
+
+**backend__job_sources.py_14.png**
+
+![Code change backend__job_sources.py_14.png](fix-shots/worldwide/code/backend__job_sources.py_14.png)
+
+**backend__job_sources.py_15.png**
+
+![Code change backend__job_sources.py_15.png](fix-shots/worldwide/code/backend__job_sources.py_15.png)
+
+**backend__job_sources.py_16.png**
+
+![Code change backend__job_sources.py_16.png](fix-shots/worldwide/code/backend__job_sources.py_16.png)
+
+**backend__job_sources.py_17.png**
+
+![Code change backend__job_sources.py_17.png](fix-shots/worldwide/code/backend__job_sources.py_17.png)
+
+**backend__job_sources.py_18.png**
+
+![Code change backend__job_sources.py_18.png](fix-shots/worldwide/code/backend__job_sources.py_18.png)
+
+**backend__main.py_1.png**
+
+![Code change backend__main.py_1.png](fix-shots/worldwide/code/backend__main.py_1.png)
+
+**backend__main.py_2.png**
+
+![Code change backend__main.py_2.png](fix-shots/worldwide/code/backend__main.py_2.png)
+
+**backend__main.py_3.png**
+
+![Code change backend__main.py_3.png](fix-shots/worldwide/code/backend__main.py_3.png)
+
+**backend__main.py_4.png**
+
+![Code change backend__main.py_4.png](fix-shots/worldwide/code/backend__main.py_4.png)
+
+**backend__main.py_5.png**
+
+![Code change backend__main.py_5.png](fix-shots/worldwide/code/backend__main.py_5.png)
+
+**backend__main.py_6.png**
+
+![Code change backend__main.py_6.png](fix-shots/worldwide/code/backend__main.py_6.png)
+
+**backend__main.py_7.png**
+
+![Code change backend__main.py_7.png](fix-shots/worldwide/code/backend__main.py_7.png)
+
+**backend__main.py_8.png**
+
+![Code change backend__main.py_8.png](fix-shots/worldwide/code/backend__main.py_8.png)
+
+**backend__main.py_9.png**
+
+![Code change backend__main.py_9.png](fix-shots/worldwide/code/backend__main.py_9.png)
+
+**backend__main.py_10.png**
+
+![Code change backend__main.py_10.png](fix-shots/worldwide/code/backend__main.py_10.png)
+
+**backend__main.py_11.png**
+
+![Code change backend__main.py_11.png](fix-shots/worldwide/code/backend__main.py_11.png)
+
+**backend__main.py_12.png**
+
+![Code change backend__main.py_12.png](fix-shots/worldwide/code/backend__main.py_12.png)
+
+**backend__main.py_13.png**
+
+![Code change backend__main.py_13.png](fix-shots/worldwide/code/backend__main.py_13.png)
+
+**backend__main.py_14.png**
+
+![Code change backend__main.py_14.png](fix-shots/worldwide/code/backend__main.py_14.png)
+
+**backend__main.py_15.png**
+
+![Code change backend__main.py_15.png](fix-shots/worldwide/code/backend__main.py_15.png)
+
+**backend__matching.py_1.png**
+
+![Code change backend__matching.py_1.png](fix-shots/worldwide/code/backend__matching.py_1.png)
+
+**backend__matching.py_2.png**
+
+![Code change backend__matching.py_2.png](fix-shots/worldwide/code/backend__matching.py_2.png)
+
+**backend__matching.py_3.png**
+
+![Code change backend__matching.py_3.png](fix-shots/worldwide/code/backend__matching.py_3.png)
+
+**backend__matching.py_4.png**
+
+![Code change backend__matching.py_4.png](fix-shots/worldwide/code/backend__matching.py_4.png)
+
+**backend__matching.py_5.png**
+
+![Code change backend__matching.py_5.png](fix-shots/worldwide/code/backend__matching.py_5.png)
+
+**backend__model_router.py_1.png**
+
+![Code change backend__model_router.py_1.png](fix-shots/worldwide/code/backend__model_router.py_1.png)
+
+**backend__places.py_1.png**
+
+![Code change backend__places.py_1.png](fix-shots/worldwide/code/backend__places.py_1.png)
+
+**backend__places.py_2.png**
+
+![Code change backend__places.py_2.png](fix-shots/worldwide/code/backend__places.py_2.png)
+
+**backend__places.py_3.png**
+
+![Code change backend__places.py_3.png](fix-shots/worldwide/code/backend__places.py_3.png)
+
+**backend__places.py_4.png**
+
+![Code change backend__places.py_4.png](fix-shots/worldwide/code/backend__places.py_4.png)
+
+**backend__places.py_5.png**
+
+![Code change backend__places.py_5.png](fix-shots/worldwide/code/backend__places.py_5.png)
+
+**backend__places.py_6.png**
+
+![Code change backend__places.py_6.png](fix-shots/worldwide/code/backend__places.py_6.png)
+
+**backend__places.py_7.png**
+
+![Code change backend__places.py_7.png](fix-shots/worldwide/code/backend__places.py_7.png)
+
+**backend__places.py_8.png**
+
+![Code change backend__places.py_8.png](fix-shots/worldwide/code/backend__places.py_8.png)
+
+**backend__requirements.txt_1.png**
+
+![Code change backend__requirements.txt_1.png](fix-shots/worldwide/code/backend__requirements.txt_1.png)
+
+**backend__test_matching.py_1.png**
+
+![Code change backend__test_matching.py_1.png](fix-shots/worldwide/code/backend__test_matching.py_1.png)
+
+**backend__test_matching.py_2.png**
+
+![Code change backend__test_matching.py_2.png](fix-shots/worldwide/code/backend__test_matching.py_2.png)
+
+**backend__test_matching.py_3.png**
+
+![Code change backend__test_matching.py_3.png](fix-shots/worldwide/code/backend__test_matching.py_3.png)
+
+**backend__test_matching.py_4.png**
+
+![Code change backend__test_matching.py_4.png](fix-shots/worldwide/code/backend__test_matching.py_4.png)
+
+**frontend__src__index.css_1.png**
+
+![Code change frontend__src__index.css_1.png](fix-shots/worldwide/code/frontend__src__index.css_1.png)
+
+**frontend__src__pages__Dashboard.jsx_1.png**
+
+![Code change frontend__src__pages__Dashboard.jsx_1.png](fix-shots/worldwide/code/frontend__src__pages__Dashboard.jsx_1.png)
+
+**frontend__src__pages__InfoPage.jsx_1.png**
+
+![Code change frontend__src__pages__InfoPage.jsx_1.png](fix-shots/worldwide/code/frontend__src__pages__InfoPage.jsx_1.png)
+
+**frontend__src__pages__JobMatches.jsx_1.png**
+
+![Code change frontend__src__pages__JobMatches.jsx_1.png](fix-shots/worldwide/code/frontend__src__pages__JobMatches.jsx_1.png)
+
+**frontend__src__pages__JobMatches.jsx_2.png**
+
+![Code change frontend__src__pages__JobMatches.jsx_2.png](fix-shots/worldwide/code/frontend__src__pages__JobMatches.jsx_2.png)
+
+**frontend__src__pages__Upload.jsx_1.png**
+
+![Code change frontend__src__pages__Upload.jsx_1.png](fix-shots/worldwide/code/frontend__src__pages__Upload.jsx_1.png)
+
+
+## AI failover and model-output fixes
+
+27 December 2026, about 5:00 PM IST. Local branch `local-roleflow-fixes`. Not committed and not pushed. Both the Groq key and the OpenRouter key are loaded on the local backend from the environment. Neither key is written to a file.
+
+| Item | What was wrong | What changed | Result checked |
+| --- | --- | --- | --- |
+| Groq failing, OpenRouter not tried | If the Groq key was valid but every Groq call failed, the first request fell back to local keyword advice. Roleflow tried only 3 models per request, and the 4 Groq models were listed first, so the tries ran out before OpenRouter. | `backend/model_router.py`, folder `backend`. The try order is now Groq, Groq, OpenRouter, OpenRouter, and so on. Up to 6 models are tried per request, within 75 seconds. A Groq key rejected with 401, 402 or 403 skips the other Groq models on that key. | With simulated failures and a simulated healthy OpenRouter, Groq rejected, Groq calls failing, and cut-off Groq replies all reached OpenRouter on the first request. With the real OpenRouter, the same request did reach OpenRouter, but OpenRouter answered 429 because its free daily limit of 50 requests was used up, so the answer was still local. |
+| Cut-off model reply | A reply cut off before the JSON ended could not be read. OpenRouter reasoning models sometimes stopped with finish reason "length". | `backend/model_router.py`. A reply with finish reason "length" is treated as failed, and the next free model is tried, including the other provider. Groq gpt-oss models are asked for low reasoning effort. A 200 reply with no choices counts as a failure. | Simulated cut-off replies moved on to the next model and then to the other provider. |
+| Empty AI job list | When the model returned `{"jobs": []}`, that was treated as a failed reply. Another model was asked, and if none answered, the rule-ranked cards were shown. | `backend/main.py`, folder `backend`. An empty list, or a list where every pick is scored below 5, is kept as the model's answer. The result is no jobs, source "model", and a note saying how many listings passed the checks and that the AI review kept none. | A stubbed `{"jobs": []}` returned 0 jobs with source "model" after one model call. Live, the commerce resume for Delhi and the biotechnology resume for London returned 0 jobs because gpt-oss-120b returned `{"jobs": []}` for title-only listings. |
+| Interview better answer | The suggested answer added actions the candidate never said, such as "identified the issue, and corrected it" and "checking server logs". | `backend/main.py`. A model rewrite is kept only if its content words are in the answer, the question, or the resume. Otherwise the local rewrite is used, which only reuses the candidate's words. | Biotechnology: "I am a biotechnology student. I worked on a PCR lab project. I prepared samples and checked the results twice when one run did not work." Computer science: the suggested answer repeats only what the candidate said. |
+| Dream-job invented numbers | The roadmap suggested writing "optimized PCR protocol reducing cycle time by 20%". | `backend/main.py`. The prompt says not to invent numbers. A parenthetical example with a percentage or "20+" figure that is not in the resume or goal is removed. Any other such invented figure becomes "[your actual result]". The model's own current-fit estimate is left as it is. | The saved earlier roadmap text loses the "(e.g., optimized PCR protocol reducing cycle time by 20%)" example. New biotechnology and computer science roadmaps had no invented percentage outside the fit estimate. |
+| Autopsy skill advice | Fix steps told the candidate to list job skills the resume does not show, such as ELISA and cell culture. | `backend/main.py`. The prompt says not to state a missing skill as a fact about the person. A fix step that tells them to list, add, or mention a job skill missing from the resume gets: "Add a skill only if you have actually used it; otherwise name it as something you are learning." | The caveat was added on some runs. On the latest run the step "explicitly mention performed gel electrophoresis, cell culture, ELISA" did not get it, so this is only partly fixed. |
+| Greeting time | The dashboard said "GOOD MORNING" at about 4:50 PM IST. Browsers in India can send the timezone "Asia/Calcutta", which this server's zone data does not know, so the greeting used the server clock in UTC. | `backend/greeting.py`, folder `backend`. Older timezone names such as Asia/Calcutta are mapped to the current name, Asia/Kolkata. | `/greeting?timezone=Asia/Calcutta` now returns "Good afternoon", hour 16. The dashboard in a browser set to Asia/Calcutta shows "GOOD AFTERNOON". |
+
+### Before and after screenshots of these code changes
+
+Each image names the file, the folder, the change number, and the line numbers. Red is before. Green is after. The comparison is against the files as they were before this round.
+
+- File `failover_backend__model_router_py_1_1.png`, folder `fix-shots/failover`
+
+![failover_backend__model_router_py_1_1.png](fix-shots/failover/failover_backend__model_router_py_1_1.png)
+
+- File `failover_backend__model_router_py_2_1.png`, folder `fix-shots/failover`
+
+![failover_backend__model_router_py_2_1.png](fix-shots/failover/failover_backend__model_router_py_2_1.png)
+
+- File `failover_backend__model_router_py_3_1.png`, folder `fix-shots/failover`
+
+![failover_backend__model_router_py_3_1.png](fix-shots/failover/failover_backend__model_router_py_3_1.png)
+
+- File `failover_backend__model_router_py_3_2.png`, folder `fix-shots/failover`
+
+![failover_backend__model_router_py_3_2.png](fix-shots/failover/failover_backend__model_router_py_3_2.png)
+
+- File `failover_backend__main_py_1_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_1_1.png](fix-shots/failover/failover_backend__main_py_1_1.png)
+
+- File `failover_backend__main_py_1_2.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_1_2.png](fix-shots/failover/failover_backend__main_py_1_2.png)
+
+- File `failover_backend__main_py_1_3.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_1_3.png](fix-shots/failover/failover_backend__main_py_1_3.png)
+
+- File `failover_backend__main_py_2_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_2_1.png](fix-shots/failover/failover_backend__main_py_2_1.png)
+
+- File `failover_backend__main_py_3_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_3_1.png](fix-shots/failover/failover_backend__main_py_3_1.png)
+
+- File `failover_backend__main_py_4_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_4_1.png](fix-shots/failover/failover_backend__main_py_4_1.png)
+
+- File `failover_backend__main_py_5_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_5_1.png](fix-shots/failover/failover_backend__main_py_5_1.png)
+
+- File `failover_backend__main_py_6_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_6_1.png](fix-shots/failover/failover_backend__main_py_6_1.png)
+
+- File `failover_backend__main_py_7_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_7_1.png](fix-shots/failover/failover_backend__main_py_7_1.png)
+
+- File `failover_backend__main_py_8_1.png`, folder `fix-shots/failover`
+
+![failover_backend__main_py_8_1.png](fix-shots/failover/failover_backend__main_py_8_1.png)
+
+- File `failover_backend__greeting_py_1_1.png`, folder `fix-shots/failover`
+
+![failover_backend__greeting_py_1_1.png](fix-shots/failover/failover_backend__greeting_py_1_1.png)
+
+### Screen before and after
+
+**Dashboard greeting before this round (about 4:50 PM IST, browser timezone Asia/Calcutta): "GOOD MORNING"**
+
+The before state was seen in the browser run and is recorded here as text. No screenshot of it was saved.
+
+**Dashboard greeting after this round**
+
+![Dashboard greeting after this round](fix-shots/failover/ui-03-dashboard.png)
+
+**Job matches, computer science resume, Toronto, after this round**
+
+![Job matches Toronto after this round](fix-shots/failover/ui-jobs-cs-toronto.png)
+
+**Job matches, biotechnology resume, Mumbai, after this round**
+
+![Job matches Mumbai after this round](fix-shots/failover/ui-jobs-bio-mumbai.png)
+
+**Interview feedback after this round**
+
+![Interview feedback after this round](fix-shots/failover/ui-interview.png)
+
+### Still open after this round
+
+- OpenRouter free models hit the daily limit of 50 free requests (429, "free-models-per-day"). The limit resets at 5:30 AM IST on 28 December 2026. Until then, a request where Groq fails still ends with local advice, even though OpenRouter is now tried.
+- When the model returns an empty job list for listings with no description, the search shows no jobs. Delhi commerce and London biotechnology did this.
+- The autopsy caveat is not added to every step that suggests naming a missing skill.
+- When the interview rewrite is replaced and the resume is not recognised, the suggested answer can start with "About who I am and my background".
+- Some biotechnology cards are still BioTecNika pages, such as "Summer Research Fellowship Programme (SRFP) at JNCASR | Applications Open Now".
+- Firebase sign-in, signed-in history, and the signed-in profile are not tested. No Firebase credentials are set. Storage is local.
+- Nothing was pushed.
+
+## Empty AI job list, rejection caveat, interview lead-in, and dream-job fit round
+
+This round fixes the four issues left open after the AI failover round. All changes are local on branch `local-roleflow-fixes`. Nothing was pushed, committed, or deployed.
+
+| Issue | Before | File and folder | After |
+| --- | --- | --- | --- |
+| Empty AI job list hid same-field listings | When the model returned `{"jobs": []}`, the search showed no jobs. The commerce resume for Delhi said 4 listings passed the checks and the AI review kept none. The biotechnology resume for London said the same for 2 listings. | `backend/main.py`, folder `backend`, lines 1087-1118 | If the model keeps no jobs, the listings the field rules already judged to be the same field as the resume are shown, with the rule-based score (source "local"). The note says the AI review kept none and that these are the listings the field rules judged to be the same field. Only listings whose field check is "yes" are kept, so wrong-field listings are not brought back. Delhi now shows 4 listings and London shows 2. |
+| Rejection caveat missing | The step "explicitly mention performing PCR, gel electrophoresis, cell culture, and ELISA assays" got no caveat, because the caveat needed the word skill, keyword, technique, or tool in the step. | `backend/main.py`, folder `backend`, lines 590-604 | The caveat "Add a skill only if you have actually used it; otherwise name it as something you are learning." is added when the step names a job skill missing from the resume, even without the word skill. It is also added when the step points back to them, such as "lists these specific laboratory techniques". In the browser, both fix steps that suggest naming gel electrophoresis, cell culture, and ELISA now carry the caveat. |
+| Interview lead-in | When the model rewrite was replaced and the resume was not recognised, the suggested answer started with "About who I am and my background, here is one example from my work." | `backend/main.py`, folder `backend`, lines 268-275 | No lead-in is added. The suggested answer stays in the person's own words: "I worked on a PCR lab project. I prepared samples and checked the results twice when one run did not work." A recognised resume still gets its own background, such as "I am a biotechnology student." |
+| Dream-job fit of 0% | A biotechnology resume with Python and data analysis was rated "0% - The resume shows basic biotechnology knowledge and Python skills but lacks direct bioinformatics experience." for "Bioinformatics scientist". That 0% is wrong, because the dream job is in the same field. | `backend/main.py`, folder `backend`, lines 605-623 and 1009-1017 | A 0% is replaced by the rule-based estimate (45% in that case) when the dream job is in the same field as the resume or names a skill the resume shows. A 0% for a dream job in another field, such as "Airline pilot" for the biotechnology resume, is left as the model's own estimate. |
+| Weaker Groq fallback model | When `openai/gpt-oss-120b` returned 429, the next Groq model tried was `allam-2-7b`, because the others were sorted by name. It returned stray markdown (`section.**`), an Arabic word ("الصلة"), and the placeholder text "50% and one sentence about current fit". | `backend/model_router.py`, folder `backend`, lines 113-122 | Groq models are tried in this order: the preferred model, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, then the rest. The second Groq key is not used. The running backend has only `GROQ_API_KEY` and `OPENROUTER_API_KEY`. |
+| Wrong AI-training label | The Stripe "Finance & Strategy Intern" card for the commerce resume in New York said "This listing is contract work reviewing or writing AI training content. It is not a lab job." The listing only says "verifying the accuracy of AI-generated outputs". | `backend/main.py`, folder `backend`, lines 690-698 | "ai-generated" alone no longer marks a listing. It must say "ai-generated content", or one of the other review phrases. The Stripe card no longer has that sentence. Listings that review AI-generated content are still marked. |
+
+### Before and after screenshots of these code changes
+
+**backend/model_router.py, folder backend, change 1**
+
+![model_router.py change 1](fix-shots/empty-fix/code/emptyfix_backend__model_router_py_1_1.png)
+
+**backend/main.py, folder backend, change 1: interview lead-in**
+
+![main.py change 1](fix-shots/empty-fix/code/emptyfix_backend__main_py_1_1.png)
+
+**backend/main.py, folder backend, change 2: rejection caveat and dream-job 0% rule**
+
+![main.py change 2](fix-shots/empty-fix/code/emptyfix_backend__main_py_2_1.png)
+
+**backend/main.py, folder backend, change 3: AI-training label**
+
+![main.py change 3](fix-shots/empty-fix/code/emptyfix_backend__main_py_3_1.png)
+
+**backend/main.py, folder backend, change 4: dream-job fit check**
+
+![main.py change 4](fix-shots/empty-fix/code/emptyfix_backend__main_py_4_1.png)
+
+**backend/main.py, folder backend, change 5: empty AI job list**
+
+![main.py change 5](fix-shots/empty-fix/code/emptyfix_backend__main_py_5_1.png)
+
+### Screen and API before and after
+
+**Commerce resume, Delhi, before: 0 jobs**
+
+![Delhi before](fix-shots/empty-fix/api-commerce-delhi-before.png)
+
+**Commerce resume, Delhi, in the browser before this round: no jobs**
+
+![Delhi browser before](fix-shots/failover/ui-jobs-commerce-delhi.png)
+
+**Commerce resume, Delhi, after: 4 same-field listings**
+
+![Delhi after](fix-shots/empty-fix/api-commerce-delhi-after.png)
+
+**Commerce resume, Delhi, in the browser after this round**
+
+![Delhi browser after](fix-shots/empty-fix/final/ui-jobs-commerce-delhi.png)
+
+**Biotechnology resume, London, before: 0 jobs**
+
+![London before](fix-shots/empty-fix/api-bio-london-before.png)
+
+**Biotechnology resume, London, after: 2 same-field listings**
+
+![London after](fix-shots/empty-fix/api-bio-london-after.png)
+
+**Biotechnology resume, London, in the browser after this round**
+
+![London browser after](fix-shots/empty-fix/final/ui-jobs-bio-london.png)
+
+**Rejection review before: no caveat**
+
+![Rejection before](fix-shots/empty-fix/api-rejection-before.png)
+
+**Rejection review after: caveat added**
+
+![Rejection after](fix-shots/empty-fix/api-rejection-after.png)
+
+**Rejection review in the browser after this round**
+
+![Rejection browser after](fix-shots/empty-fix/final/ui-rejection.png)
+
+**Interview feedback with no resume, before: awkward lead-in**
+
+![Interview before](fix-shots/empty-fix/api-interview-noresume-before.png)
+
+**Interview feedback with no resume, after: the person's own words**
+
+![Interview after](fix-shots/empty-fix/api-interview-noresume-after.png)
+
+**Interview feedback in the browser after this round**
+
+![Interview browser after](fix-shots/empty-fix/final/ui-interview.png)
+
+**Dream-job fit before and after**
+
+![Dream fit](fix-shots/empty-fix/api-dream-fit.png)
+
+**Dream-job 0% rule, checked directly**
+
+![Dream rule](fix-shots/empty-fix/api-dream-fit-rule.png)
+
+**Dream job in the browser after this round**
+
+![Dream browser after](fix-shots/empty-fix/final/ui-dream-bioinformatics.png)
+
+### Retest after this round
+
+- Pages loaded: home, upload, login, about, contact, privacy, terms, profile. No page errors.
+- Upload, name, and location were stored for Arjun Mehta (Pune), Jane Doe (Bengaluru), Ananya Sharma (London), Rohit Agarwal (Delhi), and Neha Gupta (Ahmedabad). The dashboard said "GOOD EVENING" at about 5:10 PM IST with browser timezone Asia/Calcutta, which is correct because evening starts at 5 PM.
+- Job matches in the browser: Pune computer science 6, Toronto computer science 3, Bengaluru biotechnology 5, Mumbai biotechnology 1, London biotechnology 2, Delhi commerce 4, New York commerce 2, Ahmedabad sales 5.
+- Simulated healthy OpenRouter: normal requests use Groq. A rejected Groq key, failing Groq calls, and cut-off Groq replies all reach OpenRouter on the same request and get the model answer.
+- Real OpenRouter still returns 429. With Groq calls simulated as failing, the real OpenRouter attempts failed with 429 and the request ended with local advice.
+- Firebase sign-in is still untested. No Firebase credentials are set.
+
+### Still open after this round
+
+- OpenRouter free models are still at the daily limit until 5:30 AM IST on 28 December 2026. Until then, if every Groq call fails, the request ends with local advice.
+- `openai/gpt-oss-120b` returned 429 during this round, so `openai/gpt-oss-20b` answered many requests.
+- One dream-job answer in the browser gave no percentage under "Where you are now". Earlier, one answer copied the placeholder "50% and one sentence about current fit".
+- Delhi shows "Associate" and "Associate SAP" at PwC. The rules accepted them because the source describes PwC as audit, tax, and consulting. The "Associate" link points to a Senior Associate posting.
+- Some biotechnology cards are still BioTecNika pages, such as "Summer Research Fellowship Programme (SRFP) at JNCASR | Applications Open Now".
+- Firebase sign-in, signed-in history, and the signed-in profile are not tested.
+- Nothing was pushed.

@@ -1,0 +1,36 @@
+{
+ "current_fit": "45% - Arjun has solid fundamentals in programming, web development, and database work, plus internship experience building REST APIs, which aligns partially with a backend role but needs deeper systems design and production‑grade backend expertise.",
+ "goal": "Secure a Backend Software Engineer position at a product‑focused company.",
+ "months": [
+  {
+   "period": "Month 1-2: Foundation",
+   "focus": "Strengthen core backend concepts and production‑grade tooling to bridge gaps between academic/projects and real‑world backend engineering.",
+   "actions": [
+    "Complete an advanced backend course (e.g., Designing Data‑Intensive Applications or a comparable Udemy/Pluralsight track) and add the certificate to the resume.",
+    "Implement a scalable microservice in Node.js with Docker containers, using PostgreSQL instead of MongoDB/MySQL to demonstrate relational design and containerization.",
+    "Set up CI/CD pipelines (GitHub Actions or GitLab CI) for the microservice and document the workflow."
+   ],
+   "milestone": "Deploy a Dockerised microservice with automated tests and CI/CD to a cloud provider (e.g., AWS, GCP, or Azure) and have a live endpoint."
+  },
+  {
+   "period": "Month 3-4: Build",
+   "focus": "Apply systems design, performance tuning, and collaborative development practices to build a portfolio‑ready backend project.",
+   "actions": [
+    "Design and implement a full‑stack product‑style backend (e.g., a task‑management service) with authentication, role‑based access, rate limiting, and comprehensive logging.",
+    "Write performance benchmarks and conduct load testing (using k6 or Locust) to identify and fix bottlenecks.",
+    "Contribute to an open‑source backend library or framework (e.g., a Node.js middleware) and submit at least two pull requests."
+   ],
+   "milestone": "Publish the complete backend project on GitHub with detailed README, test coverage report, and performance metrics; have the open‑source contribution merged."
+  },
+  {
+   "period": "Month 5-6: Polish",
+   "focus": "Prepare for interviews, refine the resume, and secure job offers through targeted networking and practice.",
+   "actions": [
+    "Complete 15-20 backend‑focused LeetCode/Codeforces problems emphasizing data structures, algorithms, and system design scenarios.",
+    "Attend at least two product‑company tech meetups or virtual events in Bengaluru and connect with engineers for informational interviews.",
+    "Mock interview series covering coding, system design, and behavioral questions; incorporate feedback into the resume and LinkedIn profile."
+   ],
+   "milestone": "Obtain at least three interview offers from product‑oriented companies and be ready to accept a Backend Software Engineer role."
+  }
+ ]
+}

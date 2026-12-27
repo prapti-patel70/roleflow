@@ -160,7 +160,7 @@ export default function Upload() {
         <label htmlFor="roleflow-name" className="t-mono" style={{ color: 'var(--muted)', display: 'block', marginBottom: '0.35rem' }}>Your name</label>
         <input id="roleflow-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name to greet you with" />
         <label htmlFor="preferred-location" className="t-mono" style={{ color: 'var(--muted)', display: 'block', margin: '0.9rem 0 0.35rem' }}>Preferred job location</label>
-        <input id="preferred-location" className="field" value={preferredLocation} onChange={(e) => setPreferredLocation(e.target.value)} placeholder="City or country, such as Mumbai or California" />
+        <input id="preferred-location" className="field" value={preferredLocation} onChange={(e) => setPreferredLocation(e.target.value)} placeholder="City, region, country, or Remote" />
       </div>
 
       <input ref={inputRef} id="fileInput" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 const PAGES = {
   about: {
     title: 'About Roleflow',
-    body: 'Roleflow is a career companion. Upload a PDF resume, then use job matches, interview practice, rejection autopsy and a dream-job roadmap built around that resume.',
+    body: 'Roleflow is a career companion. Upload a PDF resume, then use job matches, interview practice, rejection autopsy and a dream-job roadmap built around that resume. Place data from GeoNames, CC BY 4.0.',
   },
   contact: {
     title: 'Contact',

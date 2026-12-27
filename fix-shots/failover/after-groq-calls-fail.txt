@@ -1,0 +1,13 @@
+mode: groq_calls_fail | groq keys: 1 | openrouter key: True
+   attempt: groq openai/gpt-oss-120b simulated failure 503
+   attempt: groq allam-2-7b simulated failure 503
+   attempt: openrouter openrouter/free ok 65.0 finish length not parsed
+   attempt: openrouter google/gemma-4-26b-a4b-it:free error openrouter 429 0.2
+   attempt: groq openai/gpt-oss-20b simulated failure 503
+   attempt: groq qwen/qwen3.8-27b simulated failure 503
+   direct Groq client retry: simulated failure
+== request 1 autopsy source: local | elapsed 65.4 | The resume already shows biotechnology, PCR, data analysis. It does not yet show proof of research work, and i
+   attempt: openrouter google/gemma-4-31b-it:free error openrouter 429 0.1
+   attempt: openrouter liquid/lfm-3-1.7b:free ok 5.7 finish length not parsed
+   attempt: openrouter nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free ok 23.7 finish stop parsed
+== request 2 autopsy source: (model) | elapsed 29.5 | The resume fails to demonstrate required molecular biology techniques, GLP compliance, and senior research exp

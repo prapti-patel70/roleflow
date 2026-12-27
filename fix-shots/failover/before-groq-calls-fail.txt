@@ -1,0 +1,14 @@
+   attempt: groq openai/gpt-oss-120b simulated failure 503
+   attempt: groq allam-2-7b simulated failure 503
+   attempt: groq openai/gpt-oss-20b simulated failure 503
+   direct Groq client retry: simulated failure
+== request 1 autopsy source: local | elapsed 0.2 | The resume already shows biotechnology, PCR, data analysis. It does not yet show proof of research work, and i
+   attempt: groq qwen/qwen3.8-27b simulated failure 503
+   attempt: openrouter openrouter/free ok 10.4 not parsed
+   attempt: openrouter google/gemma-4-26b-a4b-it:free error openrouter 429
+   direct Groq client retry: simulated failure
+== request 2 autopsy source: local | elapsed 10.6 | The resume already shows biotechnology, PCR, data analysis. It does not yet show proof of research work, and i
+   attempt: openrouter google/gemma-4-31b-it:free error openrouter 429
+   attempt: openrouter liquid/lfm-3-1.7b:free ok 7.1 not parsed
+   attempt: openrouter nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free ok 15.1 parsed
+== request 3 autopsy source: (model) | elapsed 22.3 | The candidate lacks required molecular biology techniques and relevant experience, making them unqualified for

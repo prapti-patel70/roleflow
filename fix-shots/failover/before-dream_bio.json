@@ -1,0 +1,36 @@
+{
+ "current_fit": "45% - Jane has a solid biotech foundation and relevant technical skills (Python, PCR, data analysis) but needs deeper lab experience, bioinformatics exposure, and professional networking.",
+ "goal": "Secure a Research Associate position at a biotechnology company within six months.",
+ "months": [
+  {
+   "period": "Month 1-2: Foundation",
+   "focus": "Strengthen core lab techniques and translate academic knowledge into industry‑relevant competencies.",
+   "actions": [
+    "Complete an online certification in Good Laboratory Practice (GLP) and biosafety.",
+    "Attend a short intensive workshop on cell culture, ELISA, and western blotting (e.g., via Coursera or local biotech hub).",
+    "Create a portfolio of at least two mini‑projects: (a) PCR optimization report, (b) Python data‑analysis script on a public genomic dataset."
+   ],
+   "milestone": "Obtain GLP certificate and add three validated lab technique entries plus two project case studies to the resume by week 8."
+  },
+  {
+   "period": "Month 3-4: Build",
+   "focus": "Gain hands‑on research experience and broaden bioinformatics skill set.",
+   "actions": [
+    "Secure a 6‑week part‑time internship or volunteer position in a university lab or biotech startup (focus on assay development or data pipelines).",
+    "Complete a specialized bioinformatics course (e.g., RNA‑seq analysis with Python/R) and apply it to a real dataset, documenting methods and results.",
+    "Start networking: attend two biotech meet‑ups/webinars, connect with five researchers or recruiters on LinkedIn, and request informational interviews."
+   ],
+   "milestone": "Submit a concise research summary (≤2 pages) from the internship and a completed RNA‑seq analysis report; have at least five meaningful LinkedIn connections and two informational interview notes by week 16."
+  },
+  {
+   "period": "Month 5-6: Polish",
+   "focus": "Finalize application materials, demonstrate impact, and target job openings.",
+   "actions": [
+    "Revise the resume and cover letter to highlight quantified achievements (e.g., “optimized PCR protocol reducing cycle time by 20%”).",
+    "Prepare a 5‑minute technical presentation of the most impressive project and practice with a peer or mentor.",
+    "Apply to at least 15 research associate openings, tailoring each application; follow up with recruiters within 5 days of submission."
+   ],
+   "milestone": "Secure at least three interview invitations and deliver a polished technical presentation by the end of month 6."
+  }
+ ]
+}

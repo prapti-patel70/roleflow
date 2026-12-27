@@ -18,3 +18,6 @@ uvicorn==0.48.0
 
 # Required by FastAPI to parse the /upload-resume multipart file upload
 python-multipart==0.0.29
+
+# Place names for worldwide job-location matching (GeoNames, CC BY 4.0)
+geonamescache==3.0.2

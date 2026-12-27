@@ -1,0 +1,98 @@
+Roleflow
+Home
+Upload resume
+Job matches
+Interview
+Rejection autopsy
+Dream job
+Log in
+JOB MATCHES
+Roles that actually fit you.
+
+Roleflow scores real open roles against your resume — and shows the reason behind every score. No endless scrolling.
+
+Search again
+Real open roles
+Scored against your resume
+A reason for every score
+See why it fits
+Filter and save
+Keep the ones you like
+Scored against your resume
+MATCHED, NOT GUESSED
+PREFERRED JOB LOCATION
+SEEN
+Read your resume — 3 roles scored.
+
+4 listings were left out because the source does not say what field the job is in.
+
+FILTERS
+Clear all
+SEARCH
+LOCATION
+All locations
+San Francisco, CA | New York City, NY
+US - New York City - NY
+New York NY
+MINIMUM MATCH: 0/10
+SORT BY
+Best match
+Job title (A–Z)
+Company (A–Z)
+Showing 3 of 3
+Search again
+Research Scientist, Life Sciences (Infectious Disease)
+
+Anthropic · San Francisco, CA | New York City, NY
+
+6/10
+
+About the role We're seeking an exceptional Research Scientist to join our Life Science team at Anthropic. Our team is organized around the north star goal of accelerating progress in the life sciences, from early discovery through translation, by an order of magnitude. As part of that work, we want Claude to help prevent and treat infectious disease, from common viruses to the next outbreak. We're looking for an...
+
+Listing from Parlel
+
+Why this fits
+Apply
+Clinical Research Associate (CRA) - New York
+
+AstraZeneca · US - New York City - NY
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+Medical Laboratory Technologist - STAT Lab
+
+Labcorp · New York NY
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+Roleflow
+
+An AI career companion that reads your resume, explains your rejections, and helps you find the roles that fit.
+
+FEATURES
+Upload resume
+Job matches
+Interview
+Rejection autopsy
+Dream job
+COMPANY
+About
+Contact
+Privacy
+Terms
+
+© 2026 Roleflow — built by Prapti Patel
+
+A BRIGHTER NEXT STEP

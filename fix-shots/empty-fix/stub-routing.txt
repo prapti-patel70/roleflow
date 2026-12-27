@@ -1,0 +1,18 @@
+   attempt: groq:openai/gpt-oss-120b simulated healthy Groq reply
+== scenario normal | source: (model) | Stub OpenRouter answer.
+   attempt: groq:openai/gpt-oss-120b simulated 401
+   attempt: openrouter:openrouter/free simulated healthy OpenRouter reply
+== scenario groq_rejected | source: (model) | Stub OpenRouter answer.
+   attempt: groq:openai/gpt-oss-120b simulated Groq failure
+   attempt: groq:allam-2-7b simulated Groq failure
+   attempt: openrouter:openrouter/free simulated healthy OpenRouter reply
+== scenario groq_calls_fail | source: (model) | Stub OpenRouter answer.
+   attempt: groq:openai/gpt-oss-120b simulated cut-off reply (finish length)
+   attempt: groq:allam-2-7b simulated cut-off reply (finish length)
+   attempt: openrouter:openrouter/free simulated healthy OpenRouter reply
+== scenario groq_cutoff | source: (model) | Stub OpenRouter answer.
+   attempt: groq:openai/gpt-oss-120b simulated Groq failure
+   attempt: groq:allam-2-7b simulated Groq failure
+   attempt: openrouter:openrouter/free simulated cut-off reply (finish length)
+   attempt: openrouter:google/gemma-4-26b-a4b-it:free simulated healthy OpenRouter reply
+== scenario openrouter_cutoff_then_ok | source: (model) | Stub OpenRouter answer.

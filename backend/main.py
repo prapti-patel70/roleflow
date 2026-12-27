@@ -10,7 +10,9 @@ import requests
 from dotenv import load_dotenv
 from greeting import resolve_greeting
 from model_router import ask_free_model, router_status, start_background_refresh
-from job_sources import collect_jobs
+from job_sources import collect_jobs, add_parlel_details
+from matching import JUNIOR, LEVEL, SENIOR, is_early_career, required_years, resume_field, role_fit
+from places import place_fit, resolve_place
 
 load_dotenv()
 
@@ -196,8 +198,8 @@ def unique(seq):
     return out
 
 
-def ask_groq(prompt: str, max_tokens: int = 1500):
-    parsed, _provider = ask_free_model(prompt, max_tokens=max_tokens + 500)
+def ask_groq(prompt: str, max_tokens: int = 1500, valid=None):
+    parsed, _provider = ask_free_model(prompt, max_tokens=max_tokens + 500, valid=valid)
     if parsed:
         return parsed
     if client is None:
@@ -224,7 +226,7 @@ def ask_groq(prompt: str, max_tokens: int = 1500):
         parsed = json.loads(clean)
     except json.JSONDecodeError:
         return None
-    return parsed if isinstance(parsed, dict) else None
+    return parsed if isinstance(parsed, dict) and (valid is None or valid(parsed)) else None
 
 
 
@@ -266,8 +268,8 @@ def stronger_answer(answer: str, question: str = "", resume_text: str = "") -> s
         intro = resume_intro(resume_text)
         if intro:
             rewritten = intro + " " + rewritten
-        elif not rewritten.lower().startswith("about who i am"):
-            rewritten = "About who I am and my background, here is one example from my work. " + rewritten
+        # The resume does not state a background, so do not add a lead-in sentence.
+        # Keep the answer in the person's own words.
     if rewritten[-1] not in ".!?":
         rewritten += "."
     # The missing result stays in the improvements. Do not put that instruction inside the suggested answer.
@@ -486,182 +488,211 @@ def local_roadmap(dream_job: str, resume_text: str) -> dict:
     }
 
 
-def fetch_jobs():
-    real_jobs = []
-    for page in (1, 2):
-        try:
-            r = requests.get(
-                "https://www.arbeitnow.com/api/job-board-api",
-                params={"page": page},
-                timeout=10,
+
+GROUNDING_STOPWORDS = set("""
+a about above after again against all also am an and any are as at be because been before being below between both
+but by can could did do does doing down during each few for from further had has have having he her here hers herself
+him himself his how i if in into is it its itself just me more most my myself no nor not of off on once only or other
+our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these
+they this those through to too under until up very was we were what when where which while who whom why will with would
+you your yours yourself yourselves add result results impact outcome example such like etc
+""".split())
+
+
+def _word_stem(word: str) -> str:
+    word = word.lower()
+    for suffix in ("ing", "ed", "es", "s"):
+        if len(word) > len(suffix) + 2 and word.endswith(suffix):
+            return word[: -len(suffix)]
+    return word
+
+
+def _content_stems(text: str) -> set:
+    words = re.findall(r"[a-zA-Z][a-zA-Z+#]*", (text or "").lower().replace("’", "'"))
+    return {_word_stem(w) for w in words if w not in GROUNDING_STOPWORDS and len(w) > 1}
+
+
+def grounded_better_answer(better: str, answer: str, question: str, resume_text: str) -> str:
+    """Keep a model rewrite only when it stays within what the candidate said.
+
+    Models added actions the candidate never mentioned, such as checking server
+    logs. If the rewrite brings in content words that are not in the answer, the
+    question, or the resume, use the local rewrite, which only reuses their words.
+    """
+    better = (better or "").strip()
+    if not better:
+        return stronger_answer(answer, question, resume_text)
+    allowed = _content_stems(answer) | _content_stems(question) | _content_stems(resume_text)
+    allowed |= {_word_stem(w) for w in ("biotechnology", "student", "accounting", "computer", "science")}
+    spoken = re.sub(r"\[[^\]]*\]", " ", better)
+    extra = _content_stems(spoken) - allowed
+    if extra:
+        return stronger_answer(answer, question, resume_text)
+    return better
+
+
+NUMBER_CLAIM = re.compile(r"(?:\b\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*(?:percent|x)\b|\b\d+\+)", re.I)
+
+
+def _numbers_in(text: str) -> set:
+    return set(re.findall(r"\d+(?:\.\d+)?", text or ""))
+
+
+def drop_invented_numbers(value, known: set):
+    """Remove example results with numbers that the resume and goal do not contain.
+
+    A roadmap suggested writing "optimized PCR protocol reducing cycle time by 20%".
+    A parenthetical example that holds such a number is dropped. Any other invented
+    percentage is replaced by a placeholder the person fills with their own result.
+    """
+    if isinstance(value, dict):
+        # current_fit is the model's own estimate, not a claim about past results.
+        return {k: (v if k == "current_fit" else drop_invented_numbers(v, known)) for k, v in value.items()}
+    if isinstance(value, list):
+        return [drop_invented_numbers(v, known) for v in value]
+    if not isinstance(value, str):
+        return value
+
+    def invented(fragment: str) -> bool:
+        return any(n not in known for m in NUMBER_CLAIM.finditer(fragment) for n in re.findall(r"\d+(?:\.\d+)?", m.group(0)))
+
+    def drop_paren(match):
+        inner = match.group(0)
+        return "" if invented(inner) else inner
+
+    text = re.sub(r"\s*\((?:[^()]*)\)", drop_paren, value)
+
+    def replace_claim(match):
+        nums = re.findall(r"\d+(?:\.\d+)?", match.group(0))
+        return match.group(0) if all(n in known for n in nums) else "[your actual result]"
+
+    text = NUMBER_CLAIM.sub(replace_claim, text)
+    return re.sub(r"\s{2,}", " ", text).replace(" .", ".").replace(" ,", ",").strip()
+
+
+SKILL_LIST_VERBS = re.compile(r"\b(list|listing|include|including|add|adding|showcase|highlight|mention|incorporate|embed)\b", re.I)
+
+
+def honest_fix_steps(steps, resume_text: str, job_desc: str):
+    """Do not tell the candidate to list job skills the resume does not show as if they had them."""
+    if not isinstance(steps, list):
+        return steps
+    resume_stems = _content_stems(resume_text)
+    job_words = {w.lower() for w in re.findall(r"[a-zA-Z][a-zA-Z+#]*", job_desc or "")}
+    out = []
+    for step in steps:
+        if not isinstance(step, str):
+            out.append(step)
+            continue
+        if SKILL_LIST_VERBS.search(step) and not re.search(r"\bonly if\b|\bif you have\b|\bactually\b", step, re.I):
+            named_missing = [
+                w for w in {w.lower() for w in re.findall(r"[a-zA-Z][a-zA-Z+#]*", step)}
+                if w in job_words and _word_stem(w) not in resume_stems and w not in GROUNDING_STOPWORDS and len(w) > 2
+                and w not in ("skill", "skills", "keyword", "keywords", "technique", "techniques", "tool", "tools", "experience", "section", "resume")
+            ]
+            # The step can name the missing items without the word "skill", for example
+            # "explicitly mention performing PCR, gel electrophoresis, cell culture, and ELISA assays".
+            # Or it points back to them, for example "lists these specific laboratory techniques".
+            refers_back = re.search(
+                r"\b(?:these|those|the missing|the listed|the required)\b(?:\s+\w+){0,3}\s+"
+                r"(?:skills?|keywords?|techniques?|tools?|requirements?|methods?)\b",
+                step, re.I,
             )
-            real_jobs += r.json().get("data", [])
-        except Exception:
-            break
-    return real_jobs[:40]
+            if named_missing or refers_back:
+                step = step.rstrip(".") + ". Add a skill only if you have actually used it; otherwise name it as something you are learning."
+        out.append(step)
+    return out
+
+def correct_zero_fit(current_fit, dream_job: str, resume_text: str):
+    """A model rated a biotechnology resume 0% for "Bioinformatics scientist".
+
+    0% is wrong when the dream job is in the same field as the resume, or when the
+    resume already shows a skill the dream job names. In that case use the
+    rule-based estimate. A 0% for a dream job in another field is left as it is.
+    """
+    if not isinstance(current_fit, str) or not re.match(r"\s*0\s*%", current_fit):
+        return current_fit
+    field = resume_field(resume_text)
+    same_field = role_fit(field, {"title": dream_job}, set(tokens(resume_text)))[0] == "yes"
+    shared_skill = bool(set(mentioned_skills(resume_text)) & set(mentioned_skills(dream_job)))
+    if not (same_field or shared_skill):
+        return current_fit
+    local = local_roadmap(dream_job, resume_text)["current_fit"]
+    percent = local.split("%", 1)[0]
+    rest = re.sub(r"^\s*0\s*%\s*[-–—:]?\s*", "", current_fit)
+    return f"{percent}% - {rest}".strip() if rest else local
+
+
+def clean_company(company: str) -> str:
+    company = re.sub(r"\s+", " ", company or "").strip()
+    company = re.split(r",\s*(?:food regulatory consultancy|consultancy)\b", company, maxsplit=1, flags=re.I)[0]
+    return company.strip(" .,")
 
 
 def clean_title(title: str) -> str:
     title = title or ""
     title = re.sub(r"\s*\((?:m/f/d|m/w/d|m/f/x|f/m/d|w/m/d)\)", "", title, flags=re.I)
     title = re.sub(r"^(?:public:|job template:)\s*", "", title, flags=re.I)
+    title = re.sub(r"\bAssitant\b", "Assistant", title)
+    title = re.sub(r"\bspecialsit\b", "specialist", title, flags=re.I)
     return re.sub(r"\s{2,}", " ", title).strip()
 
 
-COUNTRY_PREFERENCES = {
-    "india", "usa", "us", "united states", "germany", "uk", "united kingdom",
-}
+def card_location(job: dict, place) -> str:
+    """The location the source published, shortened. A remote role says so."""
+    base = shorten_location(job.get("location"), place)
+    if job.get("remote") and "remote" not in base.lower():
+        return "Remote · " + base if base else "Remote"
+    return base or "Location not stated by the source"
 
 
-def job_names_preferred_place(job: dict, preferred: str) -> bool:
-    """A city or state search keeps a listing only when that place is named."""
-    preferred = (preferred or "").strip()
-    key = preferred.lower()
-    if not preferred or key in ("remote", "anywhere", "worldwide") or key in COUNTRY_PREFERENCES:
-        return True
-    blob = f"{job.get('title') or ''} {job.get('location') or ''}"
-    if re.search(r"\b" + re.escape(preferred) + r"\b", blob, re.I):
-        return True
-    if key == "california" and re.search(r",\s*ca\b", blob, re.I):
-        return True
-    return False
-
-
-def names_preferred_place(job: dict, preferred: str) -> bool:
-    preferred = (preferred or "").strip()
-    if not preferred or preferred.lower() in ("remote", "anywhere", "worldwide"):
-        return False
-    blob = f"{job.get('title') or ''} {job.get('location') or ''}"
-    return bool(re.search(r"\b" + re.escape(preferred) + r"\b", blob, re.I))
-
-
-def card_location(job: dict, preferred: str = "") -> str:
-    """Show the preferred city when the title names it, and say Remote when the listing says so."""
-    base = shorten_location(job.get("location"), preferred)
-    preferred = (preferred or "").strip()
-    desc = str(job.get("description") or "")
-    remote = bool(re.search(r"location:\s*remote|\bfully remote\b|\b100% remote\b", desc, re.I))
-    parts = []
-    if names_preferred_place(job, preferred) and preferred.lower() not in base.lower():
-        parts.append(preferred)
-    if remote and "remote" not in base.lower() and "remote" not in " ".join(parts).lower():
-        parts.append("Remote")
-    if base and base not in parts:
-        parts.append(base)
-    return " · ".join(parts) if parts else base
-
-
-def location_note(cards: list, preferred: str) -> str:
-    preferred = (preferred or "").strip()
-    if not cards or not preferred or preferred.lower() in ("remote", "anywhere", "worldwide"):
-        return ""
-    named = [
-        card for card in cards
-        if re.search(
-            r"\b" + re.escape(preferred) + r"\b",
-            f"{card.get('title') or ''} {card.get('location') or ''}",
-            re.I,
-        )
-    ]
-    if named:
-        return ""
-    return (
-        f"None of these close matches name {preferred}. "
-        f"They are roles the allowed job sources list as open to people in that wider area, "
-        f"and a listing marked Remote can be done from {preferred}. "
-        f"They are not listings located in {preferred} itself."
-    )
-
-
-def shorten_location(location: str, preferred: str = "") -> str:
+def shorten_location(location: str, place=None) -> str:
     location = (location or "").strip()
+    location = re.sub(r"\(\s*do not use\s*\)\s*", "", location, flags=re.I).strip()
+    workday = re.match(r"India\s*>\s*([^:>]+?)\s*:\s*(.+)$", location, re.I)
+    if workday:
+        location = workday.group(1).strip() + ", India · " + workday.group(2).strip()
+    location = re.split(
+        r"\s+(?:Contract Type|Time Type|Job Category|Position Type|Posted On|Job Req|Work Type|Working Hours|Category:|Traineeship|Country/Region|Eligibility Criteria|Job Description|Reports To)\b",
+        location,
+        maxsplit=1,
+        flags=re.I,
+    )[0].strip(" .,")
     if len(location) <= 80:
         return location
     parts = [part.strip() for part in location.split(",") if part.strip()]
     if len(parts) <= 4:
         return location[:77].rsplit(" ", 1)[0] + "..."
-    preferred = (preferred or "").strip()
-    names = {part.lower() for part in parts}
-    if preferred and preferred.lower() in names:
-        return f"Open to {preferred}, and other locations"
-    try:
-        from job_sources import location_terms
-        hints = [term for term in location_terms(preferred) if term.lower() in names]
-    except Exception:
-        hints = []
-    if hints:
-        label = max(hints, key=len)
-        return f"Open to {label.title() if label.islower() else label}, and other locations"
+    if place is not None and place.kind == "city" and place_fit(place, location):
+        return f"Open to {place.name}, and other locations"
+    if place is not None and place.country_name and place.country_name.lower() in location.lower():
+        return f"Open to {place.country_name}, and other locations"
     return "Open to many locations"
 
 
-
-LIFE_TITLE = re.compile(
-    r"\b(biotech|biotechnology|biology|biological|biologist|biochemist|biochemistry|"
-    r"genomics|genome|bioprocess|microbiology|laboratory|life sciences?|"
-    r"pharmaceutical|pharmacology)\b",
-    re.I,
-)
-SALES_TITLE = re.compile(
-    r"\b(sales|commercial|account executive|account manager|business development)\b",
-    re.I,
-)
-SOFTWARE_TITLE = re.compile(
-    r"\b(software|developer|frontend|backend|full[- ]stack|programmer|devops|react(?:\.js)?|javascript)\b",
-    re.I,
-)
-FINANCE_TITLE = re.compile(r"\b(finance|accountant|accountants|accounting|accounts|banking|cfo)\b", re.I)
-SENIOR_TITLE = re.compile(
-    r"\b(senior|sr\.?|lead|leader|principal|head|manager|director|staff|vice president|vp)\b",
-    re.I,
-)
-
-
-def resume_field(resume_text: str) -> str:
-    lower = (resume_text or "").lower()
-    if re.search(r"biotech|biology|microbiology|life science|biochem", lower):
-        return "life"
-    if re.search(r"\b(sales|marketing)\b", lower):
-        return "sales"
-    if re.search(r"software|developer|javascript|react|computer science", lower):
-        return "software"
-    if re.search(r"\bpython\b", lower):
-        return "software"
-    if re.search(r"finance|accounting|banking", lower):
-        return "finance"
-    return ""
-
-
-def resume_is_student(resume_text: str) -> bool:
-    return bool(re.search(r"\b(student|intern|bsc|b\.sc|bachelor|undergraduate)\b", resume_text or "", re.I))
-
-
-def field_fits(resume_text: str, job: dict) -> bool:
-    """Field fit is judged from the job title, not from company marketing."""
-    title = str(job.get("title") or "")
-    field = resume_field(resume_text)
-    if resume_is_student(resume_text) and SENIOR_TITLE.search(title):
+def requires_postgraduate(job: dict, resume_text: str) -> bool:
+    """Drop a role that requires a master's or PhD when the resume is a bachelor's."""
+    resume = resume_text or ""
+    if re.search(r"\b(m\.?sc|master|ph\.?d|mba)\b", resume, re.I):
         return False
-    if re.search(r"\bph\.?d\b", title, re.I) and not re.search(r"\bph\.?d\b", resume_text or "", re.I):
-        return False
-    if field == "life":
-        if SALES_TITLE.search(title):
-            return False
-        return bool(LIFE_TITLE.search(title))
-    if field == "sales":
-        return bool(SALES_TITLE.search(title))
-    if field == "software":
-        return bool(SOFTWARE_TITLE.search(title))
-    if field == "finance":
-        return bool(FINANCE_TITLE.search(title))
-    return True
+    blob = f"{job.get('title') or ''} {job.get('description') or ''}"
+    degree = r"(?:m\.?\s?sc|m\.?\s?pharm|m\.?\s?tech|master[’']?s?(?: degree)?|ph\.?\s?d|post[- ]?graduat\w*)"
+    asks = (r"(?:must|should|required|requires|qualification\w*|eligib\w*|hold|minimum)\b.{0,60}?\b" + degree + r"\b"
+            r"|\b" + degree + r"\b.{0,40}?\brequired\b")
+    for match in re.finditer(asks, blob, re.I):
+        near = blob[max(0, match.start() - 60):match.end() + 80]
+        # "B.Sc or M.Sc" and "Master's preferred" are still open to a bachelor's.
+        if not re.search(r"\bb\.?\s?(?:sc|tech|pharm|e|s)\b|bachelor|\bgraduation\b|\bgraduates?\b|preferred|a plus|\bor equivalent", near, re.I):
+            return True
+    return False
 
 
 def ai_review_listing(job: dict) -> bool:
     blob = f"{job.get('title') or ''} {job.get('description') or ''}".lower()
     return any(phrase in blob for phrase in (
-        "ai-generated",
-        "ai generated",
+        "ai-generated content",
+        "ai generated content",
+        "generate ai",
         "model grading",
         "training data quality",
         "review ai",
@@ -710,103 +741,162 @@ def role_excerpt(description: str, title: str = "") -> str:
     return text
 
 
-def local_match(resume_text: str, real_jobs: list, preferred: str = "") -> list:
-    resume = set(tokens(resume_text))
-    senior = re.compile(r"\b(senior|sr\.?|lead|principal|head|manager|director|staff|vice president|vp)\b", re.I)
-    junior = re.compile(r"\b(junior|intern|internship|trainee|graduate|working student|entry)\b", re.I)
-    scored = []
-    field_known = bool(resume_field(resume_text))
-    for job in real_jobs:
-        if field_known and not field_fits(resume_text, job):
+def shortlist(resume_text: str, jobs: list, field: str) -> tuple:
+    """Listings the resume can be compared with, and how many were left out and why."""
+    early = is_early_career(resume_text)
+    words = set(tokens(resume_text))
+
+    def level_ok(job):
+        title = job.get("title") or ""
+        if not early:
+            return True
+        if SENIOR.search(title) or (LEVEL.search(title) and not JUNIOR.search(title)):
+            return False
+        if re.search(r"\bph\.?d\b", title, re.I) and not re.search(r"\bph\.?d\b", resume_text, re.I):
+            return False
+        years = required_years(job.get("description"))
+        title_years = required_years(title)
+        if title_years is not None:
+            years = title_years if years is None else max(years, title_years)
+        return (years is None or years < 1) and not requires_postgraduate(job, resume_text)
+
+    possible = [job for job in jobs if level_ok(job) and role_fit(field, job, words)[0] != "no"]
+    # Titles that name the field go first, so the few detail reads are spent on them.
+    possible.sort(key=lambda job: (role_fit(field, job, words)[0] != "yes", -job.get("location_level", 0)))
+    add_parlel_details(possible)
+    kept, unknown = [], 0
+    for job in possible:
+        verdict, reason = role_fit(field, job, words)
+        if verdict == "unknown":
+            unknown += 1
+        elif verdict == "yes" and level_ok(job) and not (field == "life" and ai_review_listing(job)):
+            kept.append({**job, "fit_reason": reason})
+    return kept, {"field_unknown": unknown, "checked": len(jobs)}
+
+
+def unknowns(job: dict) -> list:
+    """What the listing does not say. The card repeats this instead of guessing."""
+    missing = []
+    if not (job.get("description") or "").strip():
+        missing.append("duties, required degree and experience")
+    elif required_years(job.get("description")) is None and not JUNIOR.search(job.get("title") or ""):
+        missing.append("years of experience")
+    if job.get("remote") and not job.get("country_code") and job.get("location", "").strip().lower() in ("", "remote", "any location / remote"):
+        missing.append("which countries it accepts")
+    return missing
+
+
+def build_card(job: dict, resume_text: str, place) -> dict:
+    title = str(job.get("title") or "")
+    text = str(job.get("description") or "")
+    resume_skills = mentioned_skills(resume_text)
+    job_skills = mentioned_skills(title + " " + text)
+    shared = [skill for skill in job_skills if skill in resume_skills]
+    score = 5 + min(3, len(shared)) + (1 if JUNIOR.search(title) else 0)
+    if text and required_years(text) in (0, 1):
+        score += 1
+    if not text.strip():
+        # Nothing but a title was published, so a high score would be a guess.
+        score = min(score, 5)
+    if ai_review_listing(job):
+        score = min(score, 6)
+    why = job.get("fit_reason") or ""
+    if shared and text.strip():
+        why += " It also mentions " + ", ".join("PCR" if skill == "pcr" else skill for skill in shared[:4]) + " from your resume."
+    missing = unknowns(job)
+    if missing:
+        why += " The source does not state " + " or ".join(missing) + ", so check that before you apply."
+    description = role_excerpt(text, title) or "The source did not publish a description. Open the listing to read the duties and requirements."
+    return {
+        "title": clean_title(title),
+        "company": clean_company(job.get("company_name")),
+        "location": card_location(job, place),
+        "score": max(1, min(10, score)),
+        "description": label_ai_review(description, job),
+        "why_good_fit": why.strip(),
+        "missing_skills": [skill for skill in job_skills if skill not in resume_skills][:4],
+        "url": job.get("url", ""),
+        "source": job.get("source", ""),
+        "not_stated": missing,
+        "location_level": job.get("location_level", 0),
+    }
+
+
+def rank_cards(jobs: list, resume_text: str, place, limit: int = 25) -> list:
+    pairs = [(build_card(job, resume_text, place), job) for job in jobs]
+    pairs.sort(key=lambda pair: (-pair[0]["location_level"], -pair[0]["score"], not JUNIOR.search(pair[1]["title"]), pair[0]["title"]))
+    return pairs[:limit]
+
+
+def cards_from_model(result: dict, pairs: list) -> list:
+    """Let the model reorder and explain. Facts always come from the listing."""
+    matched, seen = [], set()
+    for item in result.get("jobs") or []:
+        try:
+            index, score = int(item.get("index")), int(item.get("score"))
+        except (TypeError, ValueError, AttributeError):
             continue
-        blob = " ".join([
-            str(job.get("title") or ""),
-            str(job.get("company_name") or ""),
-            " ".join(job.get("tags") or []),
-            str(job.get("description") or "")[:1500],
-        ])
-        job_tokens = set(tokens(blob))
-        overlap = sorted(resume & job_tokens)
-        score = 3 + min(5, len(overlap))
-        title = str(job.get("title") or "")
-        resume_skill_set = set(mentioned_skills(resume_text))
-        job_skill_set = set(mentioned_skills(blob + " " + title))
-        score += 2 * len(resume_skill_set & job_skill_set)
-        if resume_skill_set and not (resume_skill_set & job_skill_set) and not (resume & job_tokens):
-            score -= 2
-        if junior.search(title):
-            score += 1
-        if senior.search(title):
-            score -= 2
-        score = max(1, min(10, score))
-        # A listing that reviews AI training content can share subject words with a lab resume.
-        # Do not show that overlap as a perfect match for the lab role the title suggests.
-        if ai_review_listing(job):
-            score = min(score, 6)
-        resume_skills = mentioned_skills(resume_text)
-        job_skills = mentioned_skills(blob)
-        missing = [skill for skill in job_skills if skill not in resume_skills][:4]
-        shared_skills = [skill for skill in job_skills if skill in resume_skills][:4]
-        if shared_skills:
-            why = "Your resume shows " + ", ".join(shared_skills) + ", which this role asks for or relates to."
-        elif resume_skills:
-            why = "This listing does not mention the skills on your resume (" + ", ".join(resume_skills[:4]) + "), so it is a weaker fit."
+        if index in seen or not 0 <= index < len(pairs) or score < 5:
+            continue
+        seen.add(index)
+        card = dict(pairs[index][0])
+        if not card["not_stated"] or "duties" not in card["not_stated"][0]:
+            card["score"] = min(10, score)
+            card["why_good_fit"] = str(item.get("why_good_fit") or card["why_good_fit"])
+            if isinstance(item.get("missing_skills"), list):
+                card["missing_skills"] = [str(skill) for skill in item["missing_skills"]][:4]
+        matched.append(card)
+    matched.sort(key=lambda card: (-card["location_level"], -card["score"]))
+    return matched[:6]
+
+
+
+def model_answered_jobs(result, pairs) -> bool:
+    """True when the model returned a usable job list, including an honest empty list."""
+    if not isinstance(result, dict) or not isinstance(result.get("jobs"), list):
+        return False
+    if cards_from_model(result, pairs):
+        return True
+    jobs = result["jobs"]
+    if not jobs:
+        return True
+    # Every pick was scored below 5, so the model judged none of them a close match.
+    for item in jobs:
+        if not isinstance(item, dict):
+            return False
+        try:
+            index, score = int(item.get("index")), int(item.get("score"))
+        except (TypeError, ValueError):
+            return False
+        if not 0 <= index < len(pairs) or score >= 5:
+            return False
+    return True
+
+def result_note(place, cards: list, left_out: dict, report: dict, wider: str = "") -> str:
+    """Plain facts about the search. Never says every site was searched."""
+    name, parts = place.full_name, []
+    if place.note:
+        parts.append(place.note)
+    if place.kind == "unknown":
+        parts.append(f"“{place.text}” was not recognised as a city, region or country, so only listings with that exact text were kept. Check the spelling, or add the country.")
+    if not cards:
+        count = left_out["checked"]
+        if count:
+            parts.append(f"The sources returned {count} open {'listing' if count == 1 else 'listings'} for {name}, and none could be confirmed as a match for your resume.")
         else:
-            why = "The resume does not name a clear skill for this role yet, so treat it as a stretch."
-        description = role_excerpt(job.get("description") or "", job.get("title") or "")
-        if not description:
-            description = (job.get("title") or "Role") + " at " + (job.get("company_name") or "the company") + "."
-        description = label_ai_review(description, job)
-        scored.append((score, len(overlap), {
-            "title": clean_title(job.get("title")),
-            "company": job.get("company_name"),
-            "location": card_location(job, preferred),
-            "score": score,
-            "description": description,
-            "why_good_fit": why,
-            "missing_skills": missing,
-            "url": job.get("url", ""),
-            "source": job.get("source", ""),
-        }, 1 if names_preferred_place(job, preferred) else 0))
-    scored.sort(key=lambda row: (row[3], row[0], row[1]), reverse=True)
-    # Do not fill the list with weak matches just to show six cards.
-    kept = [row for row in scored if row[0] >= 5]
-    return [row[2] for row in kept[:6]]
-
-
-def cards_from_model(result: dict, real_jobs: list, preferred: str = "") -> list:
-    matched = []
-    seen = set()
-    for item in result.get("jobs", []):
-        try:
-            idx = int(item.get("index"))
-        except (TypeError, ValueError):
-            continue
-        # Models sometimes number the list from 1. Accept that only when 0 is absent
-        # and the index equals the list length.
-        if idx == len(real_jobs) and 0 not in seen:
-            idx = len(real_jobs) - 1
-        if idx in seen or not (0 <= idx < len(real_jobs)):
-            continue
-        seen.add(idx)
-        real = real_jobs[idx]
-        try:
-            score = max(0, min(10, int(item.get("score", 0))))
-        except (TypeError, ValueError):
-            score = 0
-        matched.append({
-            "title": clean_title(real.get("title")),
-            "company": real.get("company_name"),
-            "location": card_location(real, preferred),
-            "score": score,
-            "description": label_ai_review(role_excerpt(real.get("description") or item.get("description") or "", real.get("title") or ""), real),
-            "why_good_fit": item.get("why_good_fit", ""),
-            "missing_skills": item.get("missing_skills", []),
-            "url": real.get("url", ""),
-        })
-    return matched
-
-
+            parts.append(f"The sources that can be searched here returned no open listing for {name}.")
+    elif cards and place.kind == "city" and all(card["location_level"] == 2 for card in cards):
+        parts.append(f"None of these is in {name} itself. They are in the state or region of the same name.")
+    elif cards and place.kind in ("country", "continent") and all(card["location_level"] == 1 for card in cards):
+        parts.append(f"These are remote roles open to {name}. None is located there.")
+    if left_out["field_unknown"]:
+        n = left_out["field_unknown"]
+        parts.append(f"{n} {'listing was' if n == 1 else 'listings were'} left out because the source does not say what field the job is in.")
+    if wider:
+        parts.append(wider)
+    if report["sources_skipped"]:
+        parts.append("Did not answer this time: " + ", ".join(report["sources_skipped"]) + ".")
+    return " ".join(parts)
 
 
 @app.get("/greeting")
@@ -862,6 +952,8 @@ Forensically analyze why, checking these failure points:
 4. Tone mismatch
 5. Formatting issues
 
+Say what the resume does not show. Do not say the candidate lacks a skill as a fact about them, and do not tell them to add a skill to the resume unless they have actually used it.
+
 Job Description: {req.job_desc}
 Resume: {req.resume_text}
 
@@ -871,8 +963,9 @@ Return ONLY a JSON object with no extra text:
   "all_issues": ["issue 1", "issue 2", "issue 3"],
   "fix_plan_steps": ["step 1", "step 2", "step 3"]
 }}"""
-    result = ask_groq(prompt)
+    result = ask_groq(prompt, valid=lambda r: bool(r.get("primary_reason")))
     if result and result.get("primary_reason"):
+        result["fix_plan_steps"] = honest_fix_steps(result.get("fix_plan_steps"), req.resume_text, req.job_desc)
         return result
     return local_autopsy(req.job_desc, req.resume_text)
 
@@ -882,6 +975,7 @@ def dream_job(req: DreamJobRequest):
     if not req.dream_job.strip() or not req.resume_text.strip():
         raise HTTPException(status_code=400, detail="Add both the dream job and the resume.")
     prompt = f"""You are a career mentor. Build a 6-month roadmap for this person to reach their dream job.
+Do not invent numbers, percentages, or results. Use a number only if it is in the resume. Do not suggest example resume lines with made-up results such as "reduced time by 20%".
 Do not treat a missing word in the resume as a missing skill. If the resume already shows a related field, say what is already there, and ask for proof of the work rather than telling them to learn that field from scratch.
 
 Dream Job: {req.dream_job}
@@ -912,8 +1006,11 @@ Return ONLY a JSON object with no extra text:
     }}
   ]
 }}"""
-    result = ask_groq(prompt, max_tokens=2000)
+    result = ask_groq(prompt, max_tokens=2000, valid=lambda r: bool(r.get("months")))
     if result and result.get("months"):
+        known = _numbers_in(req.resume_text) | _numbers_in(req.dream_job)
+        result = drop_invented_numbers(result, known)
+        result["current_fit"] = correct_zero_fit(result.get("current_fit"), req.dream_job, req.resume_text)
         return result
     return local_roadmap(req.dream_job, req.resume_text)
 
@@ -935,8 +1032,9 @@ Return ONLY a JSON object with no extra text:
   "improvements": ["improvement 1", "improvement 2"],
   "better_answer": "a stronger version of the candidate's own answer. Use only what they said. If the result is missing, leave a clear place for them to add it. Do not invent an outcome."
 }}"""
-    result = ask_groq(prompt)
+    result = ask_groq(prompt, valid=lambda r: "score" in r)
     if result and "score" in result:
+        result["better_answer"] = grounded_better_answer(result.get("better_answer"), req.answer, req.question, req.resume_text)
         return result
     return local_interview(req.question, req.answer, req.resume_text)
 
@@ -947,67 +1045,76 @@ def match_jobs(req: JobMatchRequest):
         raise HTTPException(status_code=400, detail="Upload a resume first.")
     preferred = (req.preferred_location or "").strip()
     if not preferred:
-        raise HTTPException(status_code=400, detail="Add the job location you want, such as Mumbai or California.")
-    real_jobs, source_report = collect_jobs(preferred, req.resume_text)
-    real_jobs = real_jobs[:250]
-    real_jobs = [job for job in real_jobs if job_names_preferred_place(job, preferred)]
-    if resume_field(req.resume_text):
-        real_jobs = [job for job in real_jobs if field_fits(req.resume_text, job)]
-    preferred_key = preferred.lower()
-    city_search = preferred_key not in ("remote", "anywhere", "worldwide") and preferred_key not in COUNTRY_PREFERENCES
-    if resume_field(req.resume_text) == "life" and city_search:
-        real_jobs = [job for job in real_jobs if not ai_review_listing(job)]
-    if not real_jobs:
-        return {"jobs": [], "source": "none", "preferred_location": preferred, "location_note": "", **source_report}
+        raise HTTPException(status_code=400, detail="Add the job location you want: a city, region, country, or Remote.")
+    place = resolve_place(preferred)
+    field = resume_field(req.resume_text)
+    found, report = collect_jobs(place, req.resume_text)
+    jobs, left_out = shortlist(req.resume_text, found, field)
+    pairs = rank_cards(jobs, req.resume_text, place)
+    base = {"preferred_location": preferred, "understood_location": place.full_name, **report}
 
-    jobs_summary = "\n".join(
-        f"{i}. {j.get('title')} at {j.get('company_name')} ({j.get('location')})"
-        f" | remote: {j.get('remote')} | tags: {j.get('tags', [])}"
-        for i, j in enumerate(real_jobs)
+    if not pairs:
+        wider = ""
+        if place.kind in ("city", "region") and place.country_name != place.name:
+            country = resolve_place(place.country_name)
+            near, _ = shortlist(req.resume_text, collect_jobs(country, req.resume_text)[0], field)
+            if near:
+                wider = (f"{country.name} has {len(near)} {'match' if len(near) == 1 else 'matches'} elsewhere in the country or remote. "
+                         f"Search “{country.name}” to see them.")
+        return {"jobs": [], "source": "none", "location_note": result_note(place, [], left_out, report, wider), **base}
+
+    listing = "\n".join(
+        f"{i}. {job['title']} at {job['company_name']} ({card['location']}) | "
+        # Remote OK does not grant AI use of its text, so only the title is sent.
+        + ("description not published" if not job["description"] or job["source"] == "Remote OK" else role_excerpt(job["description"], job["title"]))
+        for i, (card, job) in enumerate(pairs)
     )
-    prompt = f"""You are a career advisor AI. Based on this resume and this numbered list of REAL current job openings, pick the 6 best matching jobs and score each from 1 to 10.
+    prompt = f"""You are a career advisor. Compare this resume with this numbered list of real job openings. Pick up to 6 and score each from 1 to 10.
 
-The candidate may be a student or early-career. Prefer junior, entry-level, intern, trainee, graduate and working-student roles.
-Senior, lead, principal, head-of or manager roles that need many years of experience should score 3 or lower, unless the resume clearly shows that level.
-Judge field fit separately from location fit. A job in the preferred location is not a match if the title is a different kind of work, such as sales for a biotechnology student. Do not include weak matches just to return 6 jobs.
-Only pick jobs from the list, and refer to each one by its number. The list is numbered from 0.
+Use only facts in the resume and the list. If a listing says "description not published", do not guess its duties or level.
+Do not include weak matches to reach 6. The list is numbered from 0.
 
 Resume: {req.resume_text}
 
-Available Jobs:
-{jobs_summary}
+Openings:
+{listing}
 
 Return ONLY a JSON object with no extra text:
 {{
   "jobs": [
-    {{
-      "index": 0,
-      "score": 8,
-      "description": "2 sentence description based on the tags/role",
-      "why_good_fit": "1 sentence why this candidate fits",
-      "missing_skills": ["skill1", "skill2"]
-    }}
+    {{"index": 0, "score": 8, "why_good_fit": "1 sentence using the resume", "missing_skills": ["skill the listing asks for"]}}
   ]
 }}"""
-    result = ask_groq(prompt, max_tokens=2000)
-    if result:
-        matched = cards_from_model(result, real_jobs, preferred)
-        if matched:
-            return {
-                "jobs": matched,
-                "source": "model",
-                "preferred_location": preferred,
-                "location_note": location_note(matched, preferred),
-                **source_report,
-            }
-    matched = local_match(req.resume_text, real_jobs, preferred)
-    return {
-        "jobs": matched,
-        "source": "local",
-        "preferred_location": preferred,
-        "location_note": location_note(matched, preferred),
-        **source_report,
-    }
+    result = ask_groq(prompt, max_tokens=1500, valid=lambda r: model_answered_jobs(r, pairs))
+    if result and model_answered_jobs(result, pairs):
+        # An empty list is the model's answer: it kept none of the shortlist as a close match.
+        # The same-field listings the rules kept are still shown below, with rule-based scores.
+        cards = cards_from_model(result, pairs)
+        source = "model"
+        kept_by_rules = False
+        if not cards:
+            # The shortlist only holds listings the field rules judged to be the same
+            # field as the resume. An empty AI answer must not hide those listings,
+            # many of which publish only a title. Show them with the rule-based score.
+            words = set(tokens(req.resume_text))
+            cards = [card for card, job in pairs if role_fit(field, job, words)[0] == "yes"][:6]
+            kept_by_rules = bool(cards)
+        if kept_by_rules:
+            source = "local"
+            note = result_note(place, cards, left_out, report)
+            extra = (f"The AI review kept none of the {len(pairs)} shortlisted listings as a close match, "
+                     "so these are the listings the field rules judged to be the same field as your resume.")
+            note = (note + " " + extra).strip()
+        elif not cards:
+            parts = [place.note] if place.note else []
+            parts.append(f"The sources returned {left_out['checked']} open listings for {place.full_name}, and {len(pairs)} passed the resume and location checks.")
+            parts.append(f"The AI review kept none of those {len(pairs)} as a close match.")
+            note = " ".join(parts)
+        else:
+            note = result_note(place, cards, left_out, report)
+        return {"jobs": cards, "source": source, "location_note": note, **base}
+    cards = [card for card, _ in pairs[:6]]
+    return {"jobs": cards, "source": "local", "location_note": result_note(place, cards, left_out, report), **base}
 
 
 @app.post("/save-resume")

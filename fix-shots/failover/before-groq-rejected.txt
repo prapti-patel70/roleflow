@@ -1,0 +1,4 @@
+===== autopsy_bio source: local
+   attempt: ('groq', 'openai/gpt-oss-120b', 'error HTTPError 401 Client Error: Unauthorized for url: https://api.groq.com/openai/v1/chat/comp', 0.1)
+   attempt: ('openrouter', 'openrouter/free', 'http ok', 62.6, 'not json', "''")
+   attempt: ('openrouter', 'google/gemma-4-26b-a4b-it:free', 'error RuntimeError openrouter 429', 0.2)

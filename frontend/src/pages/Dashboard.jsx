@@ -48,6 +48,13 @@ function readResume(text) {
   else if (/biology/.test(lower)) field = 'Biology'
   else if (/computer|software|developer/.test(lower)) field = 'Software'
   else if (/commerce|accounting|finance/.test(lower)) field = 'Commerce'
+  else if (/\bnurs(e|ing)\b|pharmac|patient care/.test(lower)) field = 'Healthcare'
+  else if (/\bsales\b|marketing/.test(lower)) field = 'Sales and marketing'
+  else if (/\bchef\b|kitchen|hospitality/.test(lower)) field = 'Hospitality'
+  else if (/logistics|warehouse|supply chain/.test(lower)) field = 'Logistics'
+  else if (/(mechanical|civil|electrical|chemical) engineer/.test(lower)) field = 'Engineering'
+  else if (/\bteacher\b|classroom/.test(lower)) field = 'Teaching'
+  else if (/human resources|administrative|receptionist/.test(lower)) field = 'Office and people'
   const skills = SKILL_WORDS.filter((skill) => lower.includes(skill) && skill !== 'biotechnology')
   const thin = []
   if (!/\d/.test(text || '')) thin.push('No results or numbers')
@@ -138,7 +145,7 @@ export default function Dashboard() {
   }
 
   const savedName = (localStorage.getItem('roleflowName') || '').trim()
-  const firstName = savedName.split(' ')[0] || user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
+  const firstName = savedName.split(' ')[0] || user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Welcome'
 
   const stats = [
     { label: 'Field on the resume', value: resumeReading.field },

@@ -1,0 +1,36 @@
+{
+ "current_fit": "30% - Jane has a relevant degree and basic lab and programming skills but lacks industry experience and a portfolio of biotech research work.",
+ "goal": "Secure a Research Associate position at a biotechnology company by demonstrating applied research experience and a strong technical portfolio.",
+ "months": [
+  {
+   "period": "Month 1-2: Foundation",
+   "focus": "Strengthen core laboratory techniques and expand computational skills relevant to biotech data pipelines.",
+   "actions": [
+    "Complete an online advanced PCR workshop and document the protocols in a lab notebook.",
+    "Enroll in a bioinformatics course that integrates Python with genomic data analysis.",
+    "Gather and organize evidence of existing Python and PCR work (e.g., code repositories, experimental logs)."
+   ],
+   "milestone": "Produce a documented PCR protocol and a Python notebook analyzing a publicly available genomic dataset."
+  },
+  {
+   "period": "Month 3-4: Build",
+   "focus": "Apply skills to a real research project and begin networking within the biotech community.",
+   "actions": [
+    "Join a university or external research project that uses PCR and data analysis, contributing at least one experimental cycle.",
+    "Create a GitHub repository for the project code, including clear README and results summary.",
+    "Attend two biotech industry webinars or meetups and connect with professionals on LinkedIn."
+   ],
+   "milestone": "Complete a mini‑research report summarizing experimental findings and data analysis, and have at least two professional contacts in biotech."
+  },
+  {
+   "period": "Month 5-6: Polish",
+   "focus": "Translate project work into a compelling application package and gain interview experience.",
+   "actions": [
+    "Update the resume to highlight the PCR protocol, bioinformatics notebook, and research project contributions.",
+    "Prepare a 5‑minute presentation of the project and practice with peers or a career coach.",
+    "Apply to at least five research associate openings, tailoring each cover letter to the company's focus."
+   ],
+   "milestone": "Secure at least one interview for a research associate role and have a polished portfolio ready for presentation."
+  }
+ ]
+}

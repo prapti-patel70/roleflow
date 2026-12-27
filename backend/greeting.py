@@ -57,9 +57,20 @@ def timezone_from_ip(ip: str) -> str:
     return ""
 
 
+# Some browsers still send older timezone names that this server's zone data does not list.
+TIMEZONE_ALIASES = {
+    "Asia/Calcutta": "Asia/Kolkata",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh",
+    "Asia/Rangoon": "Asia/Yangon",
+    "Asia/Katmandu": "Asia/Kathmandu",
+    "Europe/Kiev": "Europe/Kyiv",
+}
+
+
 def hour_in_timezone(name: str):
     if not name:
         return None
+    name = TIMEZONE_ALIASES.get(name, name)
     try:
         return datetime.now(ZoneInfo(name)).hour
     except (ZoneInfoNotFoundError, Exception):

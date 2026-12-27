@@ -1,0 +1,15 @@
+{
+ "primary_reason": "The resume does not demonstrate experience with Java Spring Boot, which is a core requirement for the role.",
+ "all_issues": [
+  "ATS keyword miss: missing 'Spring Boot', 'JUnit', 'RESTful services' in Java context",
+  "Skills gap: no evidence of Java-based backend development or related testing frameworks",
+  "Tone mismatch: objective emphasizes full‑stack and senior‑level aspirations rather than a junior software engineering focus",
+  "Formatting issues: placeholder email format and GitHub URL look generic, reducing professionalism"
+ ],
+ "fix_plan_steps": [
+  "Add any Java backend projects that use Spring Boot or similar frameworks, highlighting REST API work.",
+  "Include specific Java testing tools (e.g., JUnit, Mockito) if they were used during the internship or coursework.",
+  "Tailor the career objective to state interest in a junior software engineering role focused on Java and Spring Boot.",
+  "Replace placeholder contact details with a real email address and a clean, clickable GitHub link."
+ ]
+}

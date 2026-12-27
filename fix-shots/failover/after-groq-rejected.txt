@@ -1,0 +1,15 @@
+mode: groq_rejected | groq keys: 1 | openrouter key: True
+   attempt: groq openai/gpt-oss-120b error 401 Client Error: Unauthorized for url: https://api.groq.com/openai/v1 0.1
+   attempt: openrouter openrouter/free ok 59.6 finish length not parsed
+   attempt: openrouter google/gemma-4-26b-a4b-it:free error openrouter 429 0.1
+   attempt: openrouter google/gemma-4-31b-it:free error openrouter 429 0.1
+   attempt: openrouter liquid/lfm-3-1.7b:free error openrouter 429 0.1
+   attempt: openrouter nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free error openrouter 429 0.1
+== request 1 autopsy source: local | elapsed 61.1 | The resume already shows biotechnology, PCR, data analysis. It does not yet show proof of research work, and i
+   attempt: openrouter nvidia/nemotron-3-ultra-550b-a55b:free error openrouter 429 0.1
+   attempt: openrouter nvidia/nemotron-3.5-lightning:free error openrouter 429 0.1
+   attempt: openrouter nvidia/nemotron-3.5-super-vl:free error openrouter 429 0.1
+   attempt: openrouter particle-ai/particle-1:free error openrouter 429 0.1
+   attempt: openrouter prime-intellect/intellect-4:free error openrouter 429 0.1
+   attempt: openrouter recursive/flint-v1.1:free error openrouter 429 0.1
+== request 2 autopsy source: local | elapsed 0.6 | The resume already shows biotechnology, PCR, data analysis. It does not yet show proof of research work, and i

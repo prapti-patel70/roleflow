@@ -1,0 +1,15 @@
+{
+ "score": 5,
+ "overall": "The answer is clear but too brief and lacks depth about the debugging process and impact.",
+ "strengths": [
+  "Clearly identifies the symptom (login page failing)",
+  "Shows that the candidate located and fixed the root cause"
+ ],
+ "improvements": [
+  "Explain the systematic steps taken to isolate the problem",
+  "Describe any tools or logs used during troubleshooting",
+  "Quantify the impact of the fix (e.g., time saved, number of users affected)",
+  "Reflect on lessons learned or how the experience influenced future debugging practices"
+ ],
+ "better_answer": "In my college project the login page kept failing. I started by reproducing the error and checking server logs, which pointed to a database authentication issue. I then inspected the database connection settings and discovered that the password in the config file was incorrect. After updating the config with the correct password and redeploying, the login worked for all test users."
+}

@@ -1,0 +1,14 @@
+{
+ "primary_reason": "The resume does not demonstrate the core laboratory techniques and record‑keeping experience required for the role.",
+ "all_issues": [
+  "ATS keyword misses (gel electrophoresis, cell culture, ELISA, GLP, lab record maintenance)",
+  "Skills gap (absence of demonstrated experience with cell culture, gel electrophoresis, ELISA, and GLP compliance)",
+  "Seniority mismatch (no indication of 0‑2 years of post‑graduation lab work)",
+  "Formatting issues (limited section headings and lack of structured experience details)"
+ ],
+ "fix_plan_steps": [
+  "Add a concise Experience section that lists any lab work (e.g., internships, research projects) and explicitly mention performed gel electrophoresis, cell culture, ELISA, and GLP‑compliant record keeping.",
+  "Include measurable details (e.g., number of PCR runs, samples processed) to show 0‑2 years of practical experience.",
+  "Reformat the resume with clear headings (Summary, Skills, Experience, Education) and bullet points for each role to improve readability and ATS parsing."
+ ]
+}

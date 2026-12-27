@@ -1,0 +1,5 @@
+mode: normal | groq keys: 1 | openrouter key: True
+   attempt: groq openai/gpt-oss-120b ok 0.6 finish stop parsed
+== request 1 autopsy source: (model) | elapsed 0.8 | The resume does not demonstrate the required molecular biology techniques and professional experience expected
+   attempt: groq openai/gpt-oss-120b ok 0.7 finish stop parsed
+== request 2 autopsy source: (model) | elapsed 0.7 | The resume lacks several key qualifications and presentation elements required for a Research Associate in Mol

@@ -1,0 +1,15 @@
+{
+ "primary_reason": "The resume fails to demonstrate the required molecular biology techniques and detailed lab experience, resulting in ATS keyword misses and a significant skills gap.",
+ "all_issues": [
+  "ATS keyword misses (gel electrophoresis, cell culture, ELISA, GLP, lab record keeping)",
+  "Skills gap (lacks several core lab techniques and compliance knowledge)",
+  "Formatting issues (missing experience section, dates, and detailed bullet points)",
+  "Tone mismatch (too generic and academic-focused, not aligned with a professional lab role)"
+ ],
+ "fix_plan_steps": [
+  "Revise the resume to include a dedicated 'Technical Skills' section listing PCR, gel electrophoresis, cell culture, ELISA, GLP, and record‑keeping.",
+  "Add a concise 'Experience' section with any lab internships, projects, or coursework that involved the missing techniques, using action verbs and quantifiable outcomes.",
+  "Standardize formatting: include dates, clear headings, bullet points, and consistent fonts to improve ATS readability.",
+  "Tailor the summary/tone to emphasize hands‑on laboratory work and readiness for a research associate role, matching the language used in the job description."
+ ]
+}

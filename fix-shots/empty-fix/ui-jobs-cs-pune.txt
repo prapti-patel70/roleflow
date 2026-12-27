@@ -1,0 +1,136 @@
+Roleflow
+Home
+Upload resume
+Job matches
+Interview
+Rejection autopsy
+Dream job
+Log in
+JOB MATCHES
+Roles that actually fit you.
+
+Roleflow scores real open roles against your resume — and shows the reason behind every score. No endless scrolling.
+
+Search again
+Real open roles
+Scored against your resume
+A reason for every score
+See why it fits
+Filter and save
+Keep the ones you like
+Scored against your resume
+MATCHED, NOT GUESSED
+PREFERRED JOB LOCATION
+SEEN
+Read your resume — 6 roles scored.
+
+13 listings were left out because the source does not say what field the job is in.
+
+FILTERS
+Clear all
+SEARCH
+LOCATION
+All locations
+Pune Maharashtra India
+Pune, Gera Commerzone SEZ
+Pune, Maharashtra, India
+Pune-Maharashtra-India
+Pune CoE
+MINIMUM MATCH: 0/10
+SORT BY
+Best match
+Job title (A–Z)
+Company (A–Z)
+Showing 6 of 6
+Search again
+Junior Java Backend Developer
+
+Citigroup · Pune Maharashtra India
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+.Net Developer
+
+Barclays · Pune, Gera Commerzone SEZ
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+Bigdata Spark Developer
+
+Citigroup · Pune Maharashtra India
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+CPI Integration Developer, Customer Integrations
+
+Danaher · Pune, Maharashtra, India
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+Design Engineer- BMS Controls- Software
+
+Johnson Controls International · Pune-Maharashtra-India
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+Design Engineer- BMS Software
+
+Johnson Controls International · Pune CoE
+
+5/10
+
+The source did not publish a description. Open the listing to read the duties and requirements.
+
+Listing from Parlel
+
+Why this fits
+Apply
+Roleflow
+
+An AI career companion that reads your resume, explains your rejections, and helps you find the roles that fit.
+
+FEATURES
+Upload resume
+Job matches
+Interview
+Rejection autopsy
+Dream job
+COMPANY
+About
+Contact
+Privacy
+Terms
+
+© 2026 Roleflow — built by Prapti Patel
+
+A BRIGHTER NEXT STEP

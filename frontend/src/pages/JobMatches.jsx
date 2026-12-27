@@ -57,7 +57,7 @@ export default function JobMatches() {
       return
     }
     if (!preferredLocation.trim()) {
-      setError('Add the job location you want, such as Mumbai or California.')
+      setError('Add the job location you want: a city, region, country, or Remote.')
       return
     }
     localStorage.setItem('preferredLocation', preferredLocation.trim())
@@ -107,8 +107,6 @@ export default function JobMatches() {
   }
 
   // Extract unique locations from jobs
-  const INDIAN_CITIES = ['Mumbai', 'Delhi', 'Bengaluru', 'Bangalore', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune', 'Ahmedabad', 'Surat', 'Jaipur', 'India']
-
   const availableLocations = useMemo(() => {
     const locations = new Set()
     jobs.forEach(job => {
@@ -117,8 +115,7 @@ export default function JobMatches() {
         else locations.add(job.location)
       }
     })
-    const indiaListed = jobs.some(job => INDIAN_CITIES.some(city => (job.location || '').toLowerCase().includes(city.toLowerCase())))
-    return ['all', 'Remote', ...(indiaListed ? ['India'] : []), ...Array.from(locations).filter(l => l !== 'Remote')]
+    return ['all', ...locations]
   }, [jobs])
 
   // Filter + sort jobs
@@ -137,10 +134,6 @@ export default function JobMatches() {
     if (locationFilter !== 'all') {
       if (locationFilter === 'Remote') {
         result = result.filter(job => job.location?.toLowerCase().includes('remote'))
-      } else if (locationFilter === 'India') {
-        result = result.filter(job =>
-          INDIAN_CITIES.some(city => job.location?.toLowerCase().includes(city.toLowerCase()))
-        )
       } else {
         result = result.filter(job => job.location === locationFilter)
       }
@@ -148,9 +141,8 @@ export default function JobMatches() {
 
     result = result.filter(job => (job.score || 0) >= minScore)
 
-    if (sortBy === 'score') {
-      result.sort((a, b) => (b.score || 0) - (a.score || 0))
-    } else if (sortBy === 'title') {
+    // "Best match" keeps the server's order: in the place first, then by score.
+    if (sortBy === 'title') {
       result.sort((a, b) => (a.title || '').localeCompare(b.title || ''))
     } else if (sortBy === 'company') {
       result.sort((a, b) => (a.company || '').localeCompare(b.company || ''))
@@ -241,7 +233,7 @@ export default function JobMatches() {
         {resumeText && (
           <div className="glass" style={{ padding: '1.1rem 1.25rem', borderRadius: 18, maxWidth: 640, marginBottom: '1.25rem' }}>
             <label htmlFor="job-preferred-location" className="t-mono" style={{ color: 'var(--muted)', display: 'block', marginBottom: '0.35rem' }}>Preferred job location</label>
-            <input id="job-preferred-location" className="field" value={preferredLocation} onChange={(e) => setPreferredLocation(e.target.value)} placeholder="City or country, such as Mumbai or California" />
+            <input id="job-preferred-location" className="field" value={preferredLocation} onChange={(e) => setPreferredLocation(e.target.value)} placeholder="City, region, country, or Remote" />
           </div>
         )}
 
@@ -254,7 +246,7 @@ export default function JobMatches() {
         {searched && !loading && jobs.length === 0 && !error && (
           <div className="glass" style={{ padding: '1.25rem 1.5rem', borderRadius: 18, maxWidth: 640 }}>
             <h2 className="t-h3">No close matches came back</h2>
-            <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>No listing in this location was close to the field on your resume. Try another location, or search again in a moment.</p>
+            <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>{locationNote || 'No listing in this location was close to the field on your resume. Try another location, or search again in a moment.'}</p>
           </div>
         )}
 
@@ -350,6 +342,9 @@ export default function JobMatches() {
                   </div>
 
                   {job.description && <p className="jm-desc">{job.description}</p>}
+                  {job.source && job.url && (
+                    <p className="jm-meta">Listing from <a href={job.url} target="_blank" rel="noopener">{job.source}</a></p>
+                  )}
 
                   {hasWhy && (
                     <button
