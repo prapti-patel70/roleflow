@@ -3,6 +3,20 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { IconArrow } from '../components/icons'
 
+
+function authMessage(err) {
+  const code = err?.code || ''
+  if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
+    return 'Email or password is incorrect.'
+  }
+  if (code.includes('email-already-in-use')) return 'An account already exists for this email.'
+  if (code.includes('weak-password')) return 'Use a password with at least 6 characters.'
+  if (code.includes('invalid-email')) return 'Enter a valid email address.'
+  if (code.includes('popup-closed-by-user')) return 'Google sign-in was closed before it finished.'
+  if (code.includes('network-request-failed')) return 'Could not reach the sign-in service. Check your connection and try again.'
+  return (err?.message || 'Sign-in failed.').replace('Firebase: ', '')
+}
+
 export default function Login() {
   const { login, signup, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
@@ -25,7 +39,7 @@ export default function Login() {
       }
       navigate('/dashboard')
     } catch (err) {
-      setError(err.message.replace('Firebase: ', ''))
+      setError(authMessage(err))
     }
     setLoading(false)
   }
@@ -37,7 +51,7 @@ export default function Login() {
       await loginWithGoogle()
       navigate('/dashboard')
     } catch (err) {
-      setError(err.message.replace('Firebase: ', ''))
+      setError(authMessage(err))
     }
     setLoading(false)
   }

@@ -12,6 +12,7 @@ import RejectionAutopsy from './pages/RejectionAutopsy'
 import DreamJob from './pages/DreamJob'
 import Login from './pages/Login'
 import Profile from './pages/Profile'
+import InfoPage from './pages/InfoPage'
 import { Toaster } from 'react-hot-toast'
 
 function AppContent() {
@@ -33,6 +34,10 @@ return (
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/about" element={<InfoPage />} />
+        <Route path="/contact" element={<InfoPage />} />
+        <Route path="/privacy" element={<InfoPage />} />
+        <Route path="/terms" element={<InfoPage />} />
         <Route path="/upload" element={<Upload />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/jobs" element={<JobMatches />} />

@@ -39,6 +39,7 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [resumeText, setResumeText] = useState('')
   const [wordCount, setWordCount] = useState(0)
+  const [greeting, setGreeting] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -56,6 +57,27 @@ export default function Dashboard() {
           if (data.resume_text) {
             text = data.resume_text
             localStorage.setItem('resumeText', text)
+          } else {
+            // A resume uploaded before login is stored under the browser id.
+            const browserId = localStorage.getItem('userId')
+            const signedInId = localStorage.getItem('firebaseUid')
+            if (browserId && signedInId && browserId !== signedInId) {
+              const older = await fetch(`${API_URL}/get-history`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: browserId }),
+              })
+              const olderData = await older.json()
+              if (olderData.resume_text) {
+                text = olderData.resume_text
+                localStorage.setItem('resumeText', text)
+                await fetch(`${API_URL}/save-resume`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ user_id: signedInId, resume_text: text }),
+                })
+              }
+            }
           }
         } catch (err) {
           console.error('Failed to load from Firebase', err)
@@ -73,6 +95,16 @@ export default function Dashboard() {
     loadResume()
   }, [])
 
+  useEffect(() => {
+    const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+    fetch(`${API_URL}/greeting?timezone=${encodeURIComponent(browserTimezone)}`)
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        if (data?.greeting) setGreeting(data.greeting)
+      })
+      .catch(() => {})
+  }, [])
+
   const getGreeting = () => {
     const hour = new Date().getHours()
     if (hour < 12) return 'Good morning'
@@ -80,7 +112,8 @@ export default function Dashboard() {
     return 'Good evening'
   }
 
-  const firstName = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
+  const savedName = (localStorage.getItem('roleflowName') || '').trim()
+  const firstName = savedName.split(' ')[0] || user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
 
   const stats = [
     { label: 'Words in resume', value: wordCount },
@@ -108,7 +141,7 @@ export default function Dashboard() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
 
       <header className="dash-hero">
-        <p className="t-mono rise" style={{ color: 'var(--ember-ink)' }}>{getGreeting()}</p>
+        <p className="t-mono rise" style={{ color: 'var(--ember-ink)' }}>{greeting || getGreeting()}</p>
         <h1 className="t-hero rise d1" style={{ marginTop: '0.5rem', fontSize: 'clamp(2rem, 1.4rem + 3vw, 3.25rem)' }}>{firstName}</h1>
         <p className="t-body rise d2" style={{ color: 'var(--muted)', marginTop: '0.75rem' }}>Your resume is in. Here's what you can do with it.</p>
       </header>

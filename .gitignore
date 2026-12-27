@@ -8,3 +8,4 @@ frontend/dist/
 frontend/.vite/
 .DS_Store
 .vscode/
+backend/local_store.json

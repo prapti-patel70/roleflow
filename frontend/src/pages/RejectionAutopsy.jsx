@@ -19,7 +19,7 @@ const EXAMPLE_GAPS = [
 
 export default function RejectionAutopsy() {
   const [jobDesc, setJobDesc] = useState('')
-  const [resumeText, setResumeText] = useState('')
+  const [resumeText, setResumeText] = useState(() => localStorage.getItem('resumeText') || '')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -39,12 +39,14 @@ export default function RejectionAutopsy() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ job_desc: jobDesc, resume_text: resumeText }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed")
       setResult(data)
       toast.success('Rejection analyzed', { id: loadingToast })
-    } catch {
-      setError('Couldn’t reach the server. Make sure the backend is running, then try again.')
-      toast.error('Couldn’t reach the server — is the backend running?', { id: loadingToast })
+    } catch (err) {
+      const message = err instanceof Error && err.message && err.message !== "Failed to fetch" ? err.message : 'Couldn’t reach the server. Make sure the backend is running, then try again.'
+      setError(message)
+      toast.error(message, { id: loadingToast })
     }
     setLoading(false)
   }

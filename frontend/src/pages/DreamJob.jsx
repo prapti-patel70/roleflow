@@ -91,12 +91,14 @@ export default function DreamJob() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dream_job: dreamJob, resume_text: resumeText }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed")
       setResult(data)
       toast.success('Roadmap ready', { id: loadingToast })
-    } catch {
-      setError('Couldn’t reach the server. Make sure the backend is running, then try again.')
-      toast.error('Couldn’t reach the server — is the backend running?', { id: loadingToast })
+    } catch (err) {
+      const message = err instanceof Error && err.message && err.message !== "Failed to fetch" ? err.message : 'Couldn’t reach the server. Make sure the backend is running, then try again.'
+      setError(message)
+      toast.error(message, { id: loadingToast })
     }
 
     setLoading(false)

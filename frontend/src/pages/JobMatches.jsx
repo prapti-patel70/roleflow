@@ -48,12 +48,18 @@ export default function JobMatches() {
   const [sortBy, setSortBy] = useState('score')
 
   const resumeText = localStorage.getItem('resumeText') || ''
+  const [preferredLocation, setPreferredLocation] = useState(() => localStorage.getItem('preferredLocation') || '')
 
   const fetchJobs = async () => {
     if (!resumeText) {
       setError('Upload your resume first — then Roleflow can match you.')
       return
     }
+    if (!preferredLocation.trim()) {
+      setError('Add the job location you want, such as Mumbai or California.')
+      return
+    }
+    localStorage.setItem('preferredLocation', preferredLocation.trim())
     const loadingToast = toast.loading('Finding matches…')
     setLoading(true)
     setError('')
@@ -61,15 +67,17 @@ export default function JobMatches() {
       const res = await fetch(`${API_URL}/match-jobs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resume_text: resumeText }),
+        body: JSON.stringify({ resume_text: resumeText, preferred_location: preferredLocation.trim() }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed")
       setJobs(data.jobs || [])
       setSearched(true)
       toast.success(`Found ${data.jobs?.length || 0} matches`, { id: loadingToast })
-    } catch {
-      setError('Couldn’t reach the server. Make sure the backend is running, then try again.')
-      toast.error('Couldn’t reach the server — is the backend running?', { id: loadingToast })
+    } catch (err) {
+      const message = err instanceof Error && err.message && err.message !== "Failed to fetch" ? err.message : 'Couldn’t reach the server. Make sure the backend is running, then try again.'
+      setError(message)
+      toast.error(message, { id: loadingToast })
     }
     setLoading(false)
   }
@@ -223,6 +231,14 @@ export default function JobMatches() {
             <p className="t-body" style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
               Matches are scored against your resume, so there's nothing to match until one is uploaded.
             </p>
+          </div>
+        )}
+
+
+        {resumeText && (
+          <div className="glass" style={{ padding: '1.1rem 1.25rem', borderRadius: 18, maxWidth: 640, marginBottom: '1.25rem' }}>
+            <label htmlFor="job-preferred-location" className="t-mono" style={{ color: 'var(--muted)', display: 'block', marginBottom: '0.35rem' }}>Preferred job location</label>
+            <input id="job-preferred-location" className="field" value={preferredLocation} onChange={(e) => setPreferredLocation(e.target.value)} placeholder="City or country, such as Mumbai or California" />
           </div>
         )}
 

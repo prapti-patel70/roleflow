@@ -8,7 +8,12 @@ const FEATURES = [
   { to: '/rejection', label: 'Rejection autopsy' },
   { to: '/dreamjob', label: 'Dream job' },
 ]
-const COMPANY = ['About', 'Contact', 'Privacy', 'Terms']
+const COMPANY = [
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
+  { to: '/privacy', label: 'Privacy' },
+  { to: '/terms', label: 'Terms' },
+]
 
 const linkClass = 'foot-link inline-flex items-center'
 const linkStyle = { minHeight: 44, color: 'var(--muted)' }
@@ -56,8 +61,8 @@ export default function Footer() {
               <h4 className="t-mono" style={{ color: 'var(--ember-ink)', marginBottom: '0.5rem' }}>Company</h4>
               <ul>
                 {COMPANY.map((c) => (
-                  <li key={c}>
-                    <a href="#" className={linkClass} style={linkStyle}>{c}</a>
+                  <li key={c.to}>
+                    <Link to={c.to} className={linkClass} style={linkStyle}>{c.label}</Link>
                   </li>
                 ))}
               </ul>

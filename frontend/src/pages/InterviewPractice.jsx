@@ -112,7 +112,7 @@ export default function InterviewPractice() {
   }
 
   const handleGetFeedback = async () => {
-    if (!transcript.trim()) return setError('Record your answer first.')
+    if (!transcript.trim()) return setError('Record or type your answer first.')
     const loadingToast = toast.loading('Analyzing your answer…')
     setLoading(true)
     setError('')
@@ -123,7 +123,8 @@ export default function InterviewPractice() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: questions[currentQ], answer: transcript }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed")
       setFeedback(data)
 
       // Track attempt + best score
@@ -142,9 +143,10 @@ export default function InterviewPractice() {
       } else {
         toast.success('Feedback ready', { id: loadingToast })
       }
-    } catch {
-      setError('Couldn’t reach the server. Make sure the backend is running, then try again.')
-      toast.error('Couldn’t reach the server — is the backend running?', { id: loadingToast })
+    } catch (err) {
+      const message = err instanceof Error && err.message && err.message !== "Failed to fetch" ? err.message : 'Couldn’t reach the server. Make sure the backend is running, then try again.'
+      setError(message)
+      toast.error(message, { id: loadingToast })
     }
     setLoading(false)
   }
@@ -296,6 +298,18 @@ export default function InterviewPractice() {
               <><IconMic /> Start speaking</>
             )}
           </button>
+
+          <label htmlFor="typed-answer" className="t-mono" style={{ color: 'var(--muted)', display: 'block', marginTop: '0.85rem' }}>
+            Or type your answer
+          </label>
+          <textarea
+            id="typed-answer"
+            className="field"
+            style={{ minHeight: '7rem', resize: 'vertical', marginTop: '0.4rem' }}
+            placeholder="Type your answer if you cannot use the microphone."
+            value={transcript}
+            onChange={(e) => setTranscript(e.target.value)}
+          />
 
           {transcript && (
             <div className="rounded-xl" style={{ background: 'color-mix(in srgb, var(--ink) 6%, transparent)', border: '1px solid var(--glass-line)', padding: '0.85rem', marginTop: '0.85rem' }}>

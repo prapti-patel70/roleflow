@@ -7,6 +7,7 @@ import {
   signOut,
 } from 'firebase/auth'
 import { auth, googleProvider } from '../firebase'
+import { setSignedInUserId } from '../userId'
 
 const AuthContext = createContext()
 
@@ -17,6 +18,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser)
+      setSignedInUserId(currentUser?.uid || null)
       setLoading(false)
     })
     return unsubscribe

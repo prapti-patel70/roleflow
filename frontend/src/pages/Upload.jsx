@@ -22,6 +22,8 @@ export default function Upload() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [over, setOver] = useState(false)
+  const [name, setName] = useState(() => localStorage.getItem('roleflowName') || '')
+  const [preferredLocation, setPreferredLocation] = useState(() => localStorage.getItem('preferredLocation') || '')
   const inputRef = useRef(null)
   const navigate = useNavigate()
 
@@ -53,15 +55,27 @@ export default function Upload() {
         method: 'POST',
         body: formData,
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.resume_text) {
+        const detail = typeof data.detail === 'string' ? data.detail : data.error
+        setError(detail || 'Could not read that PDF. Try another resume file.')
+        setLoading(false)
+        return
+      }
       localStorage.setItem('resumeText', data.resume_text)
+      if (name.trim()) localStorage.setItem('roleflowName', name.trim())
+      if (preferredLocation.trim()) localStorage.setItem('preferredLocation', preferredLocation.trim())
 
-      // Save to Firebase
-      await fetch(`${API_URL}/save-resume`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: getUserId(), resume_text: data.resume_text }),
-      })
+      // Save to the backend history for this browser or signed-in user.
+      try {
+        await fetch(`${API_URL}/save-resume`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: getUserId(), resume_text: data.resume_text }),
+        })
+      } catch {
+        // The resume is already stored in this browser, so history failure should not block the dashboard.
+      }
 
       navigate('/dashboard')
     } catch {
@@ -140,6 +154,14 @@ export default function Upload() {
           </div>
         </div>
       </PageHero>
+
+
+      <div className="glass" style={{ marginTop: '1.5rem', padding: '1.1rem 1.25rem', borderRadius: 18, maxWidth: 640 }}>
+        <label htmlFor="roleflow-name" className="t-mono" style={{ color: 'var(--muted)', display: 'block', marginBottom: '0.35rem' }}>Your name</label>
+        <input id="roleflow-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name to greet you with" />
+        <label htmlFor="preferred-location" className="t-mono" style={{ color: 'var(--muted)', display: 'block', margin: '0.9rem 0 0.35rem' }}>Preferred job location</label>
+        <input id="preferred-location" className="field" value={preferredLocation} onChange={(e) => setPreferredLocation(e.target.value)} placeholder="City or country, such as Mumbai or California" />
+      </div>
 
       <input ref={inputRef} id="fileInput" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
       {error && <p className="t-body" role="alert" style={{ color: 'var(--clay)', marginTop: '1.25rem' }}>{error}</p>}
